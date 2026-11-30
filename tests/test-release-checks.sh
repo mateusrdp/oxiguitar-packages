@@ -4,9 +4,10 @@
 #
 # Tries the checks plugin-release.yml and plugin-publish.yml make before a
 # release goes out, on made-up files: scripts/plugin-package/check-assets.sh
-# (every file of a release there, and SHA256SUMS right about them) and
-# check-glibc.sh (no ELF file needs a newer glibc than allowed). Needs no
-# network. scripts/test-all.py runs it.
+# (every file of a release there, and SHA256SUMS right about them),
+# specs.sh (the name each built file is installed under) and check-glibc.sh
+# (no ELF file needs a newer glibc than allowed). Needs no network.
+# scripts/test-all.py runs it.
 #
 # Usage: tests/test-release-checks.sh
 # Needs sha256sum, and objdump for check-glibc.sh (skipped without it).
@@ -71,6 +72,26 @@ release "$work/r" linux windows macos
 grep -v 'x86_64.flatpak' "$work/r/SHA256SUMS" > "$work/sums" && mv "$work/sums" "$work/r/SHA256SUMS"
 refuses "$work/r" "a file SHA256SUMS doesn't list passed"
 echo "check-assets.sh: ok"
+
+# specs.sh: each built file is installed as FILE.oxp, and a build for
+# x86-64-v3 processors, Linux's or Windows', as FILE-x86-64-v3.oxp.
+specs=scripts/plugin-package/specs.sh
+installed() {
+    local dir="$work/specs-$1"
+    shift
+    mkdir -p "$dir"
+    for f in "$@"; do : > "$dir/$f"; done
+    "$specs" "$dir" | sed 's/.*://' | sort | tr '\n' ' '
+}
+got="$(installed linux nam-0.9.0-linux-x86_64.oxp nam-0.9.0-linux-x86_64-v3.oxp)"
+[[ "$got" == "nam-x86-64-v3.oxp nam.oxp " ]] || fail "specs.sh, Linux x86_64: $got"
+got="$(installed windows nam-0.9.0~dev.1-windows-x86_64.oxp nam-0.9.0~dev.1-windows-x86_64-v3.oxp)"
+[[ "$got" == "nam-x86-64-v3.oxp nam.oxp " ]] || fail "specs.sh, Windows x86_64: $got"
+got="$(installed several gp5-1.0.0-windows-arm64.oxp midi-file-1.0.0-windows-arm64.oxp)"
+[[ "$got" == "gp5.oxp midi-file.oxp " ]] || fail "specs.sh, several plugins: $got"
+mkdir "$work/specs-bad" && : > "$work/specs-bad/nam.oxp"
+if "$specs" "$work/specs-bad" > /dev/null 2>&1; then fail "specs.sh took a file named without its version"; fi
+echo "specs.sh: ok"
 
 # check-glibc.sh: a system binary needs some glibc; far above it passes,
 # far below it fails; a folder without ELF files is an error.

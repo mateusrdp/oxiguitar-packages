@@ -7,8 +7,9 @@
 # writes dist/FILE-VERSION-SYSTEM-ARCH.oxp for each plugin it holds, and
 # FILE.oxp is the name it is installed under (docs/design/plugins.md, "One
 # file per plugin id"). A build for x86-64-v3 processors,
-# FILE-VERSION-linux-x86_64-v3.oxp, is installed as FILE-x86-64-v3.oxp
-# beside the first (the NAM plugin). Used by plugin-release.yml (#165).
+# FILE-VERSION-SYSTEM-x86_64-v3.oxp (Linux or Windows), is installed as
+# FILE-x86-64-v3.oxp beside the first (the NAM plugin). Used by
+# plugin-release.yml (#165).
 #
 # Usage: scripts/plugin-package/specs.sh DIR
 
@@ -25,7 +26,7 @@ for file in "$dir"/*.oxp; do
         echo "specs.sh: $base isn't named FILE-VERSION-SYSTEM-ARCH.oxp" >&2
         exit 2
     fi
-    if [[ "$base" == *-linux-x86_64-v3.oxp ]]; then
+    if [[ "$base" == *-x86_64-v3.oxp ]]; then
         echo "$file:$stem-x86-64-v3.oxp"
     else
         echo "$file:$stem.oxp"
