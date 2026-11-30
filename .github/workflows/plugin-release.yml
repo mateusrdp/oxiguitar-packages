@@ -36,8 +36,8 @@
 # in the working directory, universal on macOS. A repository may hold
 # several plugins (oxiguitar-guitarpro has five): the script writes one
 # file for each, and the package, the zip and the installer hold them all,
-# each installed as FILE.oxp. A Linux x86_64 build may also write
-# dist/FILE-VERSION-linux-x86_64-v3.oxp (NAM's second build for x86-64-v3
+# each installed as FILE.oxp. A Linux or Windows x86_64 build may also write
+# dist/FILE-VERSION-SYSTEM-x86_64-v3.oxp (NAM's second build for x86-64-v3
 # processors); it is packaged as FILE-x86-64-v3.oxp beside the first. The
 # tag must be v plus the crate's version (`package`, when the repository's
 # workspace has several crates).

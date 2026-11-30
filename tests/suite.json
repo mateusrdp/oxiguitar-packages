@@ -61,7 +61,7 @@
         "bash",
         "sha256sum"
       ],
-      "doc": "the checks a plugin release meets before it goes out, on made-up files: every file there and summed, no newer glibc than allowed (`tests/test-release-checks.sh`)"
+      "doc": "the checks a plugin release meets before it goes out, on made-up files: every file there and summed, each plugin file's installed name (a Linux or Windows x86-64-v3 build beside the first), no newer glibc than allowed (`tests/test-release-checks.sh`)"
     },
     {
       "name": "package site",
