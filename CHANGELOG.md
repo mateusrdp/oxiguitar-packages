@@ -13,6 +13,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **oxiguitar-picking** in `repositories.txt` (OxiGuitar #364): the picking plugin (notes played as they are picked, and the palette's pick strokes and right-hand fingers) can be released with the Release button (its first release, 0.1.0, needs the OxiGuitar release with plugin interface 3.1), its `.deb`, `.rpm` and Flatpak (`io.github.mateusrdp.OxiGuitar.Plugin.picking`) joining the repositories once that release is published and this line has reached `main`. OxiGuitar's own `.deb` and `.rpm` recommend it.
+
 - **oxiguitar-plugin-manager** is in `repositories.txt`, so its releases go into the apt, dnf and Flatpak repositories and the Release button can release it. No package recommends or suggests it, and the packages manual doesn't list it (mateusrdp/oxiguitar#344). Until its first release, the Site workflow skips it.
 
 ### Fixed

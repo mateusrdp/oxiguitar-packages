@@ -13,6 +13,7 @@ Each project has its own manual, and each manual covers only that project. The p
 | [Equalizer plugin](https://mateusrdp.github.io/oxiguitar-eq/) | `oxiguitar-eq` | `eq` | A three-band or ten-band equalizer on any track. |
 | [Wah-wah plugin](https://mateusrdp.github.io/oxiguitar-wah/) | `oxiguitar-wah` | `wah` | Writes and plays wah-wah marks. |
 | [Temperament plugin](https://mateusrdp.github.io/oxiguitar-temperament/) | `oxiguitar-temperament` | `temperament` | Plays fretted tracks with a real guitar's tuning quirks. |
+| [Picking plugin](https://mateusrdp.github.io/oxiguitar-picking/) | `oxiguitar-picking` | `picking` | Plays notes as they are picked: down or up, with a pick or the fingers. |
 | [Audio clips plugin](https://mateusrdp.github.io/oxiguitar-clips/) | `oxiguitar-clips` | `clips` | Plays audio files along with the score. |
 | [Audio export plugin](https://mateusrdp.github.io/oxiguitar-export/) | `oxiguitar-export` | `export` | Exports audio as WAV, FLAC, MP3 or Opus. |
 | [MusicXML plugin](https://mateusrdp.github.io/oxiguitar-musicxml/) | `oxiguitar-musicxml` | `musicxml` | Opens and saves MusicXML. |
