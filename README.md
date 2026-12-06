@@ -32,7 +32,7 @@ sudo curl -fsSL https://mateusrdp.github.io/oxiguitar-packages/oxiguitar.repo -o
 sudo dnf install oxiguitar
 ```
 
-`oxiguitar` recommends the Guitar Pro, MIDI, ALSA and PipeWire plugins (apt installs recommended packages by default) and suggests `oxiguitar-nam` (amp models), `oxiguitar-eq` (an equalizer), `oxiguitar-wah` and the file-format plugins `oxiguitar-musicxml`, `oxiguitar-midi-file` and `oxiguitar-tuxguitar`; the option above installs the suggestions too. The MIDI plugin suggests `oxiguitar-bettersounds-soundfonts`, the recommended sound sets: installing it asks whether to download them now (about 1.2 GB; yes is the default), and the command `oxiguitar-install-sounds` chooses and downloads them any time. It is the same package on every architecture.
+`oxiguitar` recommends the Guitar Pro, MIDI, ALSA and PipeWire plugins (apt installs recommended packages by default) and suggests `oxiguitar-picking` (notes played as they are picked), `oxiguitar-vibrato`, `oxiguitar-volume` (fades and swells), `oxiguitar-nam` (amp models), `oxiguitar-eq` (an equalizer), `oxiguitar-wah` and the file-format plugins `oxiguitar-musicxml`, `oxiguitar-midi-file` and `oxiguitar-tuxguitar`; the option above installs the suggestions too. The MIDI plugin suggests `oxiguitar-bettersounds-soundfonts`, the recommended sound sets: installing it asks whether to download them now (about 1.2 GB; yes is the default), and the command `oxiguitar-install-sounds` chooses and downloads them any time. It is the same package on every architecture.
 
 Any Linux, as Flatpaks (the runtime comes from Flathub: the first line adds it if it isn't there, since `flatpak install` from this repository alone can't find the runtime):
 
