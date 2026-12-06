@@ -12,7 +12,7 @@ sudo apt update
 sudo apt install -o APT::Install-Suggests="true" oxiguitar
 ```
 
-`oxiguitar` recommends the Guitar Pro, MIDI, ALSA and PipeWire plugins, and apt installs recommended packages by default. It suggests the NAM, equalizer and wah plugins and the MusicXML, MIDI file and TuxGuitar plugins, and the option above installs those too. Add any other plugin by name, for example `sudo apt install oxiguitar-clips`. `sudo apt upgrade` keeps everything current.
+`oxiguitar` recommends the Guitar Pro, MIDI, ALSA and PipeWire plugins, and apt installs recommended packages by default. It suggests the picking, vibrato, volume, NAM, equalizer and wah plugins and the MusicXML, MIDI file and TuxGuitar plugins, and the option above installs those too. Add any other plugin by name, for example `sudo apt install oxiguitar-clips`. `sudo apt upgrade` keeps everything current.
 
 ## Fedora and relatives
 
