@@ -21,6 +21,7 @@ Each project has its own manual, and each manual covers only that project. The p
 | [MusicXML plugin](https://mateusrdp.github.io/oxiguitar-musicxml/) | `oxiguitar-musicxml` | `musicxml` | Opens and saves MusicXML. |
 | [MIDI file plugin](https://mateusrdp.github.io/oxiguitar-midi-file/) | `oxiguitar-midi-file` | `midi-file` | Opens and saves Standard MIDI Files. |
 | [TuxGuitar plugin](https://mateusrdp.github.io/oxiguitar-tuxguitar/) | `oxiguitar-tuxguitar` | `tuxguitar` | Opens and saves TuxGuitar 2 files. |
+| [Power Tab plugin](https://mateusrdp.github.io/oxiguitar-powertab/) | `oxiguitar-powertab` | `powertab` | Opens Power Tab Editor files (.ptb). |
 | [AI assistant plugin](https://mateusrdp.github.io/oxiguitar-ai/) | `oxiguitar-ai` | `ai` | A chat with a language model that reads and writes the score. |
 | [Better sounds](https://mateusrdp.github.io/oxiguitar-bettersounds-soundfonts/) | `oxiguitar-bettersounds-soundfonts` | none | Downloads free recommended sound sets. |
 

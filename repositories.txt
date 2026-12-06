@@ -7,6 +7,7 @@ mateusrdp/oxiguitar-guitarpro
 mateusrdp/oxiguitar-musicxml
 mateusrdp/oxiguitar-midi-file
 mateusrdp/oxiguitar-tuxguitar
+mateusrdp/oxiguitar-powertab
 mateusrdp/oxiguitar-midi
 mateusrdp/oxiguitar-export
 mateusrdp/oxiguitar-alsa
