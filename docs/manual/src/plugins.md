@@ -14,6 +14,8 @@ Each project has its own manual, and each manual covers only that project. The p
 | [Wah-wah plugin](https://mateusrdp.github.io/oxiguitar-wah/) | `oxiguitar-wah` | `wah` | Writes and plays wah-wah marks. |
 | [Temperament plugin](https://mateusrdp.github.io/oxiguitar-temperament/) | `oxiguitar-temperament` | `temperament` | Plays fretted tracks with a real guitar's tuning quirks. |
 | [Picking plugin](https://mateusrdp.github.io/oxiguitar-picking/) | `oxiguitar-picking` | `picking` | Plays notes as they are picked: down or up, with a pick or the fingers. |
+| [Vibrato plugin](https://mateusrdp.github.io/oxiguitar-vibrato/) | `oxiguitar-vibrato` | `vibrato` | Gives each vibrato its own depth, speed and randomness, and plays it. |
+| [Volume plugin](https://mateusrdp.github.io/oxiguitar-volume/) | `oxiguitar-volume` | `volume` | A volume pedal on every track: fades and swells drawn on each beat. |
 | [Audio clips plugin](https://mateusrdp.github.io/oxiguitar-clips/) | `oxiguitar-clips` | `clips` | Plays audio files along with the score. |
 | [Audio export plugin](https://mateusrdp.github.io/oxiguitar-export/) | `oxiguitar-export` | `export` | Exports audio as WAV, FLAC, MP3 or Opus. |
 | [MusicXML plugin](https://mateusrdp.github.io/oxiguitar-musicxml/) | `oxiguitar-musicxml` | `musicxml` | Opens and saves MusicXML. |
