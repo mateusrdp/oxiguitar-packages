@@ -15,13 +15,12 @@
 #   - in every Cargo.lock, the repository's own crates (those without a
 #     `source`) at that version;
 #   - VERSION, when there is one;
-#   - CHANGELOG.md: "## [Unreleased]" stays, empty, and its text goes under
-#     "## [VERSION] - DATE".
+#   - CHANGELOG.md: "## [Unreleased]" stays, empty, and its text (if any)
+#     goes under "## [VERSION] - DATE".
 #
 # Usage: bump.sh DIR VERSION [YYYY-MM-DD]
 #
-# Fails, changing nothing, when [Unreleased] is empty or VERSION is not
-# higher than the current one. FIRST_RELEASE=true (no v* tag yet) also
+# Fails, changing nothing, when VERSION is not higher than the current one. FIRST_RELEASE=true (no v* tag yet) also
 # accepts the current version itself, so a repository's first release keeps
 # the version it was made with (oxiguitar-eq's 0.1.0).
 set -euo pipefail
@@ -85,10 +84,12 @@ if new != old:
 
 changelog = read("CHANGELOG.md")
 m = re.search(r"^## \[Unreleased\]\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S)
-if not m or not m.group(1).strip():
-    sys.exit("CHANGELOG.md: nothing under [Unreleased]; write what changed first")
-body = m.group(1).strip("\n")
-out = changelog[:m.start()] + f"## [Unreleased]\n\n## [{new}] - {date}\n\n{body}\n\n" + changelog[m.end():]
+if not m:
+    sys.exit("CHANGELOG.md: no [Unreleased] section")
+# An empty [Unreleased] still makes a release: its section just has no text.
+body = m.group(1).strip()
+section = f"## [{new}] - {date}\n\n" + (f"{body}\n\n" if body else "")
+out = changelog[:m.start()] + f"## [Unreleased]\n\n{section}" + changelog[m.end():]
 changes["CHANGELOG.md"] = out.rstrip("\n") + "\n"
 
 for rel, text in changes.items():

@@ -12,6 +12,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **A release no longer needs a non-empty `[Unreleased]`, and pull requests no longer need a sign-off.** `bump.sh` gives an empty `[Unreleased]` an empty section of its own; the DCO job and `scripts/check-dco.sh` are gone.
 - **A Windows x86_64 build for x86-64-v3 processors is packaged too** (mateusrdp/oxiguitar-nam: NeuralAmpModeler-rs 4.0 builds for Windows). `specs.sh` installs any `FILE-VERSION-SYSTEM-x86_64-v3.oxp`, Linux's or Windows', as `FILE-x86-64-v3.oxp` beside `FILE.oxp`, so the Windows installer and zip hold both NAM files; before, only Linux's was recognised and a Windows one would have been installed as `FILE.oxp` over the first. `tests/test-release-checks.sh` now tries `specs.sh`.
 
 - **Plugin files are tar archives** (mateusrdp/oxiguitar#347): `check-glibc.sh` checks the library inside a plugin file (its second member, `plugin.so`) and names the plugin file; a bare library, the format before, is still checked as it is, so releases of either kind pass. The trial plugins' `build-oxp.sh` packs archives as a plugin repository now does: `manifest.json` first, the library second, with the system's `tar`.
