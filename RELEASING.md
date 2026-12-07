@@ -144,6 +144,22 @@ The steps are in order, so look at which one failed:
   failed the run with "X.Y.Z is not higher than the current version": then
   merge the release commit, not develop, into `main` by hand and tag it.)
 
+### A release commit that stays red
+
+Sometimes the release commit itself can never pass: on 7 Dec 2026 new
+advisories against serde_json made `cargo deny` fail on "Release 0.29.1" and
+"Release 0.8.3", and the fix merged after them changed develop, not those
+commits. A run with the same version, or `patch`, resumes the red commit
+every time, and the run stops with "stays red". Then:
+
+1. In a pull request on that repository's develop, move the version's
+   CHANGELOG section back into `[Unreleased]` (merging its headings with
+   what is there), and remove the version's `<release>` entry from a
+   metainfo file if it has one. Leave the version numbers alone: `bump.sh`
+   reads them as the current version.
+2. Run **Release** with the **next version typed in full** (0.29.2 after a
+   red 0.29.1). The skipped version is never tagged.
+
 The app's tokens last an hour. The waits for CI read the repository with
 this workflow's own token, and each push gets a token made just before it,
 so a slow CI (macOS runners can queue for over an hour) no longer stops a

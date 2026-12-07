@@ -201,9 +201,19 @@ jobs:
           RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
           RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
           RESUMED: ${{ steps.version.outputs.release }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          "$GITHUB_WORKSPACE/scripts/release/wait-for-ci.sh" "${RESUMED:-$(git rev-parse HEAD)}" 120
+          if ! "$GITHUB_WORKSPACE/scripts/release/wait-for-ci.sh" "${RESUMED:-$(git rev-parse HEAD)}" 120; then
+            # A resumed release commit that stays red (7 Dec 2026: new
+            # advisories against its lock file) can't be released, and every
+            # run with the same version resumes it again: fixes on develop
+            # don't change that commit.
+            if [[ -n "$RESUMED" ]]; then
+              echo "::error::\"Release $VERSION\" (${RESUMED:0:7}) stays red. If develop was fixed after it, move that version's CHANGELOG section back under [Unreleased] (and any metainfo entry) in a pull request, then run Release with the next version typed in full (RELEASING.md, \"A release commit that stays red\")."
+            fi
+            exit 1
+          fi
 
       - name: Token for main and the tag, from the GitHub App
         id: tag-token

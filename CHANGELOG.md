@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **A resumed release commit that stays red says what to do** in the Release run: fold its CHANGELOG section back into [Unreleased] and release the next version typed in full (RELEASING.md, "A release commit that stays red"). On 7 Dec 2026 serde_json's new advisories made "Release 0.29.1" and "Release 0.8.3" red for good, and every run resumed them.
+
 ### Added
 
 - **oxiguitar-powertab** in `repositories.txt` (OxiGuitar #384): the Power Tab plugin, which reads and writes Power Tab Editor's `.ptb` files, can be released with the Release button, its packages joining apt, dnf and the Flatpak repository once its first release is published and this line has reached `main`. The manual's plugin list, the README and the site name it.
