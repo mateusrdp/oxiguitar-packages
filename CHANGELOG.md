@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **oxiguitar-powertab** in `repositories.txt` (OxiGuitar #384): the Power Tab plugin, which reads and writes Power Tab Editor's `.ptb` files, can be released with the Release button, its packages joining apt, dnf and the Flatpak repository once its first release is published and this line has reached `main`. The manual's plugin list, the README and the site name it.
+
 ### Changed
 
 - **A Windows x86_64 build for x86-64-v3 processors is packaged too** (mateusrdp/oxiguitar-nam: NeuralAmpModeler-rs 4.0 builds for Windows). `specs.sh` installs any `FILE-VERSION-SYSTEM-x86_64-v3.oxp`, Linux's or Windows', as `FILE-x86-64-v3.oxp` beside `FILE.oxp`, so the Windows installer and zip hold both NAM files; before, only Linux's was recognised and a Windows one would have been installed as `FILE.oxp` over the first. `tests/test-release-checks.sh` now tries `specs.sh`.
