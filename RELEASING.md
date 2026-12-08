@@ -38,9 +38,8 @@ into `main` here, is what the plugin's next release uses.
 Tick "Only prepare the release" (dry run) first when in doubt: it shows what
 would change and pushes nothing.
 
-What goes into the release is what the CHANGELOG's `[Unreleased]` section
-says, so write it as changes are merged. An empty `[Unreleased]` stops the
-release.
+What goes into the release's notes is what the CHANGELOG's `[Unreleased]`
+section says. An empty `[Unreleased]` still releases, with an empty section.
 
 ## One-time setup
 
@@ -143,6 +142,22 @@ The steps are in order, so look at which one failed:
   release commit had to be develop's last, and a Dependabot merge in between
   failed the run with "X.Y.Z is not higher than the current version": then
   merge the release commit, not develop, into `main` by hand and tag it.)
+
+### A release commit that stays red
+
+Sometimes the release commit itself can never pass: on 7 Dec 2026 new
+advisories against serde_json made `cargo deny` fail on "Release 0.29.1" and
+"Release 0.8.3", and the fix merged after them changed develop, not those
+commits. A run with the same version, or `patch`, resumes the red commit
+every time, and the run stops with "stays red". Then:
+
+1. In a pull request on that repository's develop, move the version's
+   CHANGELOG section back into `[Unreleased]` (merging its headings with
+   what is there), and remove the version's `<release>` entry from a
+   metainfo file if it has one. Leave the version numbers alone: `bump.sh`
+   reads them as the current version.
+2. Run **Release** with the **next version typed in full** (0.29.2 after a
+   red 0.29.1). The skipped version is never tagged.
 
 The app's tokens last an hour. The waits for CI read the repository with
 this workflow's own token, and each push gets a token made just before it,

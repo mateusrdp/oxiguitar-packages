@@ -79,10 +79,13 @@ import pathlib
 t = pathlib.Path("CHANGELOG.md").read_text()
 assert t.index("## [Unreleased]\n\n## [0.2.0] - 2026-11-04\n\n### Added\n\n- A hint.\n\n## [0.1.0]") > 0, t
 P
-# Now [Unreleased] is empty: a second release is refused, nothing changed.
-before="$(git diff | sha256sum)"
-! "$bump" . 0.3.0 2>/dev/null || fail "single: an empty [Unreleased] was accepted"
-[[ "$(git diff | sha256sum)" == "$before" ]] || fail "single: a refused bump changed files"
+# Now [Unreleased] is empty: the next release still goes ahead, its section empty.
+"$bump" . 0.3.0 2026-11-05 > /dev/null || fail "single: an empty [Unreleased] was refused"
+python3 - <<'P' || fail "single: CHANGELOG.md with an empty [Unreleased]"
+import pathlib
+t = pathlib.Path("CHANGELOG.md").read_text()
+assert t.index("## [Unreleased]\n\n## [0.3.0] - 2026-11-05\n\n## [0.2.0] - 2026-11-04\n\n### Added") > 0, t
+P
 
 # A workspace of several plugins, like oxiguitar-guitarpro.
 repo workspace
