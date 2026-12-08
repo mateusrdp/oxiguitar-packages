@@ -12,6 +12,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **A resumed release commit that stays red says what to do** in the Release run: fold its CHANGELOG section back into [Unreleased] and release the next version typed in full (RELEASING.md, "A release commit that stays red"). On 7 Dec 2026 serde_json's new advisories made "Release 0.29.1" and "Release 0.8.3" red for good, and every run resumed them.
 - **A Windows x86_64 build for x86-64-v3 processors is packaged too** (mateusrdp/oxiguitar-nam: NeuralAmpModeler-rs 4.0 builds for Windows). `specs.sh` installs any `FILE-VERSION-SYSTEM-x86_64-v3.oxp`, Linux's or Windows', as `FILE-x86-64-v3.oxp` beside `FILE.oxp`, so the Windows installer and zip hold both NAM files; before, only Linux's was recognised and a Windows one would have been installed as `FILE.oxp` over the first. `tests/test-release-checks.sh` now tries `specs.sh`.
 
 - **Plugin files are tar archives** (mateusrdp/oxiguitar#347): `check-glibc.sh` checks the library inside a plugin file (its second member, `plugin.so`) and names the plugin file; a bare library, the format before, is still checked as it is, so releases of either kind pass. The trial plugins' `build-oxp.sh` packs archives as a plugin repository now does: `manifest.json` first, the library second, with the system's `tar`.
