@@ -38,9 +38,8 @@ into `main` here, is what the plugin's next release uses.
 Tick "Only prepare the release" (dry run) first when in doubt: it shows what
 would change and pushes nothing.
 
-What goes into the release is what the CHANGELOG's `[Unreleased]` section
-says, so write it as changes are merged. An empty `[Unreleased]` stops the
-release.
+What goes into the release's notes is what the CHANGELOG's `[Unreleased]`
+section says. An empty `[Unreleased]` still releases, with an empty section.
 
 ## One-time setup
 
