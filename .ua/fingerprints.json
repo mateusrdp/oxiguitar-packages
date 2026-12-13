@@ -1,41 +1,51 @@
 {
   "version": "1.0.0",
-  "gitCommitHash": "6479fe72b25847de7ec5fecf0b8a578ce08aedef",
-  "generatedAt": "2026-11-07T18:04:43.611Z",
+  "gitCommitHash": "f10dcdf52abb281525ee79ef1081526decc5f4e7",
+  "generatedAt": "2026-12-13T10:44:48.724Z",
   "files": {
     ".github/dependabot.yml": {
       "filePath": ".github/dependabot.yml",
-      "contentHash": "07afc929af00c948d11b4165dab88dde585c255d436ca831723008c90c28c911",
+      "contentHash": "68e61ad30cb063e55cce31f8d408c562dfc12c7a1f50e665936afa1b0dd359f3",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 17,
+      "totalLines": 19,
       "hasStructuralAnalysis": false
     },
     ".github/pull_request_template.md": {
       "filePath": ".github/pull_request_template.md",
-      "contentHash": "2725627b502bd9a41e49fa5324897c4c507ae2dc69a726057c974456140b6213",
+      "contentHash": "c47f34a75288774376f03a880fd7d180746f6034a5e345700913de091adc3f5f",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 16,
+      "totalLines": 15,
       "hasStructuralAnalysis": false
     },
     ".github/workflows/ci.yml": {
       "filePath": ".github/workflows/ci.yml",
-      "contentHash": "4283c7d46d0acc54b179ef200567b85e2b63bae18d36be183c2965eed17289da",
+      "contentHash": "422b04a93a5bba1c0d7c1acfc27481dc3fd7858326effedbe51e522fa98c96ec",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 224,
+      "totalLines": 230,
+      "hasStructuralAnalysis": false
+    },
+    ".github/workflows/docs.yml": {
+      "filePath": ".github/workflows/docs.yml",
+      "contentHash": "4a9d8a8259520f621db80c88bb281e29f67b3d4004756049eff46b2f64db5acb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 62,
       "hasStructuralAnalysis": false
     },
     ".github/workflows/plugin-publish.yml": {
       "filePath": ".github/workflows/plugin-publish.yml",
-      "contentHash": "1d7169c5debd6154b1c280c27c3899d194f2effb1843aae30e5c97229f61dbcb",
+      "contentHash": "c47f22fd55fe84d690fb3b6ecb40ee1badd6cc78126d3058cd175d73d5542a58",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -45,82 +55,92 @@
     },
     ".github/workflows/plugin-release-try.yml": {
       "filePath": ".github/workflows/plugin-release-try.yml",
-      "contentHash": "9d6d186b7332ce206e8f21186f58dae7b95fe2864d4b6d5cfb629cbe5757792e",
+      "contentHash": "89496ddb29c40a62365810cb8a29572cd13fcf98d8c6a55b38adb55014ea51eb",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 77,
+      "totalLines": 170,
       "hasStructuralAnalysis": false
     },
     ".github/workflows/plugin-release.yml": {
       "filePath": ".github/workflows/plugin-release.yml",
-      "contentHash": "53fa5b006f5b9de0a689f43c8968c61e42e49b9cd29026e6fac5277135b95851",
+      "contentHash": "9331dbffe3134c8f516129def28bb22297c31446be2086ca5c28a6dcfb711f9d",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 468,
+      "totalLines": 487,
       "hasStructuralAnalysis": false
     },
     ".github/workflows/release.yml": {
       "filePath": ".github/workflows/release.yml",
-      "contentHash": "42c20200e1cd4a267fb9d23c147b1af2d105414aa91de44771feffd2c946eed9",
+      "contentHash": "cc16e4b04a1f738aa44cc376f29e9dc78e9091c606d2fc0a9eb8a3637905a936",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 194,
+      "totalLines": 262,
       "hasStructuralAnalysis": false
     },
     ".github/workflows/site.yml": {
       "filePath": ".github/workflows/site.yml",
-      "contentHash": "badca1daa9e90636506fbc9fd14ac76020231f2862e9588b96fd9219f18943d8",
+      "contentHash": "a6129799506881dbc13fd811c20bb4638b590e5a99d1b5531b45729d5db71e2f",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 112,
+      "totalLines": 156,
+      "hasStructuralAnalysis": false
+    },
+    "CHANGELOG.md": {
+      "filePath": "CHANGELOG.md",
+      "contentHash": "c2b8411dde86f67316831362667cf19a98e847476bf83b635285eb30e37e25f2",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 74,
       "hasStructuralAnalysis": false
     },
     "CLAUDE.md": {
       "filePath": "CLAUDE.md",
-      "contentHash": "633b814abe31e1fa3b9fed2c5e2f1cb286f53bf10545d87db69e4768eeaf3feb",
+      "contentHash": "0cea03063609d95d66e00c43ab8dbc9c926a7a17e29503c0af4cf62e9218bd6f",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 34,
+      "totalLines": 36,
       "hasStructuralAnalysis": false
     },
     "CONTRIBUTING.md": {
       "filePath": "CONTRIBUTING.md",
-      "contentHash": "3bcb5060a30bfad18dd1d40a8a1e12df472ee121aa807daff6207bb75f901d3d",
+      "contentHash": "108b0f46bf4d55b4ef8a7bc2d104a04e47a90c249f3569e099615e5206b1c2ad",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 43,
+      "totalLines": 25,
       "hasStructuralAnalysis": false
     },
     "README.md": {
       "filePath": "README.md",
-      "contentHash": "12d457128a9e18b10117813a7c44d260af524511c83e39d2eee846cdb539afc0",
+      "contentHash": "7dabb1a96c6293734ad8544e6af791b5b9ad7af98c4683cc383df5686b65cb34",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 123,
+      "totalLines": 158,
       "hasStructuralAnalysis": false
     },
     "RELEASING.md": {
       "filePath": "RELEASING.md",
-      "contentHash": "184d1ea97fae75c620de7cac6fbfb048efe2b46de6e187d98d3eac49eb0562ac",
+      "contentHash": "717bdb04012390c68fd24ca15ccf5eac101ac0e0238e3cd7f8737d3a0ee830df",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 105,
+      "totalLines": 166,
       "hasStructuralAnalysis": false
     },
     "clippy.toml": {
@@ -143,9 +163,109 @@
       "totalLines": 65,
       "hasStructuralAnalysis": false
     },
+    "docs/manual/book.toml": {
+      "filePath": "docs/manual/book.toml",
+      "contentHash": "8afb3042b3dadedf32ce4d4eaf868e06e46800b66ba32b363d0d221336cf1279",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/README.md": {
+      "filePath": "docs/manual/src/README.md",
+      "contentHash": "5ba764cdb41c6119a8d1bb4582c42f2e500d0a2188218aa77127e90a54c64e2e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 19,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/SUMMARY.md": {
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "contentHash": "9d0589cc3fbf7edc46aebed68c24d54bc7bbfdcc0d9fbf20ac16be255a203780",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/credits.md": {
+      "filePath": "docs/manual/src/credits.md",
+      "contentHash": "87d6194a298fe8ac00e57850eaaba3eaeecf23470103cb42cf45ff090b96622c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/features.md": {
+      "filePath": "docs/manual/src/features.md",
+      "contentHash": "3b40180fe12770692391b83c01ed1022a563c06109e4b8b8f41dd5c67b64610e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 41,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/how-it-works.md": {
+      "filePath": "docs/manual/src/how-it-works.md",
+      "contentHash": "6aedaee58abad45e227eab18435249b8a7ca84900701265a842b686a565d44d6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 45,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/plugins.md": {
+      "filePath": "docs/manual/src/plugins.md",
+      "contentHash": "1afc9495cc46c1bf2bc6fade5adbcf7b037726023a1a4c0ffb2a1e7cf45c088c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/requirements.md": {
+      "filePath": "docs/manual/src/requirements.md",
+      "contentHash": "a2deb481d823f9b6b1843fb3fc0f770e44fbdd32f73eb9f1a86ae827709f562d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/testing.md": {
+      "filePath": "docs/manual/src/testing.md",
+      "contentHash": "76129d77329a1a99f13bce2a3666c335a2bbd9c8c79995e423a9e4fb9b986f53",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/use-cases.md": {
+      "filePath": "docs/manual/src/use-cases.md",
+      "contentHash": "fd74005e7f6632d4aedd645b6f19ff72aa742c7a12ed53160eafd6cd8d439916",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 58,
+      "hasStructuralAnalysis": false
+    },
     "docs/winget.md": {
       "filePath": "docs/winget.md",
-      "contentHash": "221ae4db94b934e2c5edce5beb7c47007b4f1f2fc90c3c58e1b5f572c9e8680b",
+      "contentHash": "4b422086244c728676d2f0b6b2a0b84d2188afdf75f52efbb1c98076b3d3c574",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -155,12 +275,12 @@
     },
     "other-repositories.txt": {
       "filePath": "other-repositories.txt",
-      "contentHash": "3f2ec8a5caf0c2ca996c46e48e9062a904e57f305a769076b91f319809eb8f89",
+      "contentHash": "c34b17360fd95ed805cc2fd6a72186d437df7cba9162146ae02bca4afe2733c8",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 6,
+      "totalLines": 10,
       "hasStructuralAnalysis": false
     },
     "plugins/trial/Cargo.toml": {
@@ -175,12 +295,12 @@
     },
     "plugins/trial/build-oxp.sh": {
       "filePath": "plugins/trial/build-oxp.sh",
-      "contentHash": "3602c5867f0b7c9c8273fc274cd79a26144422fe3c591a403df5d7a99e23ec32",
+      "contentHash": "e6d4d98bf381d304ac5b1509e9067b62e269e9beeeffdfe53f215ae12043b43f",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 49,
+      "totalLines": 66,
       "hasStructuralAnalysis": false
     },
     "plugins/trial/first/Cargo.toml": {
@@ -407,12 +527,12 @@
     },
     "repositories.txt": {
       "filePath": "repositories.txt",
-      "contentHash": "143b242d6febc249a0a41f60e2fb0a5a6ef61bbe24089776213b3f3440eeb866",
+      "contentHash": "65b35d67e0f966fcb72c06b3102527a516b8e9806834884f50f86ea11d7adbdf",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 14,
+      "totalLines": 26,
       "hasStructuralAnalysis": false
     },
     "rustfmt.toml": {
@@ -425,49 +545,59 @@
       "totalLines": 4,
       "hasStructuralAnalysis": false
     },
-    "scripts/build-site.sh": {
-      "filePath": "scripts/build-site.sh",
-      "contentHash": "1613d1365b9cbee05ee756934c5c217ee216a00d27b9180ed57ccf83a94c7b66",
+    "scripts/apt-install.sh": {
+      "filePath": "scripts/apt-install.sh",
+      "contentHash": "d606561debc45b9bae8a67a795d18331c47808cba1641803251be82707b6b664",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 125,
+      "totalLines": 141,
       "hasStructuralAnalysis": false
     },
-    "scripts/check-dco.sh": {
-      "filePath": "scripts/check-dco.sh",
-      "contentHash": "09c2fc940f2e61ebbfe8f266bcbcb8c1aafd454ea078a1288566a0465a27570d",
+    "scripts/build-site.sh": {
+      "filePath": "scripts/build-site.sh",
+      "contentHash": "af03ab3798cc0dab3ad2285687da406e83b8e689c49015317800c21f2cb4af7e",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 71,
+      "totalLines": 141,
       "hasStructuralAnalysis": false
     },
     "scripts/fetch-packages.sh": {
       "filePath": "scripts/fetch-packages.sh",
-      "contentHash": "135b58abc62a54c4e588b62b7fc2a45528667210b3e5ece9665356b35fc58ff7",
+      "contentHash": "7b929bbfccf41065d39b02a9b098a297cdd5e291c86e085d4823f86ccc6fc8eb",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 54,
+      "totalLines": 56,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/flatpak-repo.sh": {
+      "filePath": "scripts/flatpak-repo.sh",
+      "contentHash": "e777556898ad6d37f36d807eca6772c1efaed75513d6b42174a75605a660415d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 109,
       "hasStructuralAnalysis": false
     },
     "scripts/make-test-packages.sh": {
       "filePath": "scripts/make-test-packages.sh",
-      "contentHash": "0f59ac04eadbb00a5db2c8b99aa96fd0200ee8b00953a3d61630a0875385c805",
+      "contentHash": "ee03e77ab235ffb0389ffa16ba2c58f1d123de0376b90aaaa46120d13d143ac9",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 52,
+      "totalLines": 56,
       "hasStructuralAnalysis": false
     },
     "scripts/make-winget-manifests.sh": {
       "filePath": "scripts/make-winget-manifests.sh",
-      "contentHash": "e83cb64756305e3ee9962c41b20ddf851ca32e77a19c6bdd84579f2a5326b306",
+      "contentHash": "91ec96fd0502ecf68ed5271c16395dcfcc38a1c23f0629444d6d0196b166ceb7",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -477,22 +607,22 @@
     },
     "scripts/plugin-package/check-assets.sh": {
       "filePath": "scripts/plugin-package/check-assets.sh",
-      "contentHash": "a4da60803f7ba166b85de4b393dab368ad0e2877f8bafb27afeb4d58c8ae3065",
+      "contentHash": "d674021334bad5a00bd0657171fbed548add833edff604d504985d55b7a25fe5",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 68,
+      "totalLines": 70,
       "hasStructuralAnalysis": false
     },
     "scripts/plugin-package/check-glibc.sh": {
       "filePath": "scripts/plugin-package/check-glibc.sh",
-      "contentHash": "c138c4272ce9e8d8a0b83dd12cf5fe2424fc6db45f87268f295b9d5cda5e0cfa",
+      "contentHash": "1a8e2685e1e93db4340b186e870bafaeb37b6d5cf1e5f1ed2871866edc1a016b",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 37,
+      "totalLines": 50,
       "hasStructuralAnalysis": false
     },
     "scripts/plugin-package/deb.sh": {
@@ -503,6 +633,16 @@
       "imports": [],
       "exports": [],
       "totalLines": 103,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/plugin-package/flatpak.sh": {
+      "filePath": "scripts/plugin-package/flatpak.sh",
+      "contentHash": "4689c36962677171717b2da2c45730781dad45afc8ac74438ad8371e1611add3",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 117,
       "hasStructuralAnalysis": false
     },
     "scripts/plugin-package/macos-pkg.sh": {
@@ -517,7 +657,7 @@
     },
     "scripts/plugin-package/rpm.sh": {
       "filePath": "scripts/plugin-package/rpm.sh",
-      "contentHash": "47445b7dbc05887a3b7e1c98723b52bb08d17dc1a939f2db6de5b37de3346e73",
+      "contentHash": "c903e9642feafd33379f34a94fded0b3e3c0c106f60e1c306bd0e1f30091540b",
       "functions": [],
       "classes": [],
       "imports": [],
@@ -527,12 +667,12 @@
     },
     "scripts/plugin-package/specs.sh": {
       "filePath": "scripts/plugin-package/specs.sh",
-      "contentHash": "3cc8cf3ba7fb1ad9d7aa69c8d201f27e81d64db9ca7ffd61edc100080a4b5034",
+      "contentHash": "b9c7367369c334d0366babb68fe9214102a6fd682f3df09b7a78e7d5849ff223",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 36,
+      "totalLines": 37,
       "hasStructuralAnalysis": false
     },
     "scripts/plugin-package/windows.iss": {
@@ -557,22 +697,595 @@
     },
     "scripts/release/bump.sh": {
       "filePath": "scripts/release/bump.sh",
-      "contentHash": "c0fc64240b03e60a673f14db6f0a3a5263a61e2e255ded42724ebb0c4ce2165b",
+      "contentHash": "f4c55f802f2947e694e445597eb977b0abe2ecf2df6cbdd89005130e155c1c6d",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 98,
+      "totalLines": 99,
       "hasStructuralAnalysis": false
     },
     "scripts/release/test-bump.sh": {
       "filePath": "scripts/release/test-bump.sh",
-      "contentHash": "2696517fbfb6299b519e3962371f5f4e414affb1a81f6541447bab994520ddc9",
+      "contentHash": "3b4ad447399312395c7a026870f53f9fa407b7b0490f697c5c5a58cd7a3525c5",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 122,
+      "totalLines": 125,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/release/wait-for-ci.sh": {
+      "filePath": "scripts/release/wait-for-ci.sh",
+      "contentHash": "f9bcb9213566dbd21452934d9c84d20a43019f6d3f5fa8dd0a32e26d39244128",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 104,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/test-all.py": {
+      "filePath": "scripts/test-all.py",
+      "contentHash": "374f7453d6246c4fe59ed3d51adc808dacc155e8f821ea4467b71f98dc8d97cb",
+      "functions": [
+        {
+          "name": "resolved",
+          "params": [
+            "cmd",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "run_capture",
+          "params": [
+            "cmd",
+            "cwd",
+            "env",
+            "timeout"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "stream",
+          "params": [
+            "cmd",
+            "out",
+            "env",
+            "on_line",
+            "cwd"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "load_suite",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "host_triple",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "this_os",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "this_arch",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "applies_here",
+          "params": [
+            "item"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "why_not_here",
+          "params": [
+            "item"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "repository",
+          "params": [
+            "suite"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "sha256_of",
+          "params": [
+            "path"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "describe_corpus",
+          "params": [
+            "corpus",
+            "out"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "exe_key",
+          "params": [
+            "path"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "package_name",
+          "params": [
+            "package_id"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "run_stage",
+          "params": [
+            "stage",
+            "out",
+            "env",
+            "args"
+          ],
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "run_setup",
+          "params": [
+            "step",
+            "out",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "parse_features",
+          "params": [
+            "path"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "matches",
+          "params": [
+            "token",
+            "tests"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "check_features",
+          "params": [
+            "path",
+            "tests",
+            "stages"
+          ],
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "version_key",
+          "params": [
+            "tag"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "latest_core_tag",
+          "params": [
+            "out"
+          ],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "exe",
+          "params": [
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "cargo_target_dir",
+          "params": [
+            "cwd",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "cargo_with_progress",
+          "params": [
+            "cmd",
+            "cwd",
+            "out",
+            "env",
+            "label"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "cache_dir",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "prepare_core",
+          "params": [
+            "args",
+            "out",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "core_reads_archives",
+          "params": [
+            "core"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "pack_plugin",
+          "params": [
+            "library",
+            "manifest",
+            "folder",
+            "file"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "build_plugin_files",
+          "params": [
+            "suite",
+            "args",
+            "out",
+            "env",
+            "dest",
+            "archives"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "run_contract",
+          "params": [
+            "core",
+            "files",
+            "out",
+            "env",
+            "needed"
+          ],
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "info_text",
+          "params": [
+            "cli",
+            "file",
+            "env",
+            "names"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "plugin_names",
+          "params": [
+            "suite"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "fetch_readers",
+          "params": [
+            "core",
+            "names",
+            "out",
+            "env",
+            "out_dir"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "corpus_through_core",
+          "params": [
+            "core",
+            "plugin_dir",
+            "corpus",
+            "cfg",
+            "out",
+            "env",
+            "out_dir",
+            "ours",
+            "readers"
+          ],
+          "exported": true,
+          "lineCount": 92
+        },
+        {
+          "name": "env_info",
+          "params": [
+            "args",
+            "suite",
+            "corpus_info"
+          ],
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "read_corpus_reports",
+          "params": [
+            "report_dir"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "tail",
+          "params": [
+            "lines",
+            "n"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "write_summary",
+          "params": [
+            "path",
+            "info",
+            "stages",
+            "results",
+            "failures",
+            "crashes",
+            "corpus_reports",
+            "features",
+            "log_name",
+            "contract_fails",
+            "hashes"
+          ],
+          "exported": true,
+          "lineCount": 107
+        },
+        {
+          "name": "main",
+          "params": [],
+          "exported": true,
+          "lineCount": 227
+        }
+      ],
+      "classes": [
+        {
+          "name": "Out",
+          "methods": [
+            "__init__",
+            "stamp",
+            "logline",
+            "section",
+            "say",
+            "_clear_bar",
+            "progress",
+            "end_progress",
+            "close"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 68
+        },
+        {
+          "name": "Cargo",
+          "methods": [
+            "__init__",
+            "_count_lock_packages",
+            "build",
+            "ident",
+            "list_tests",
+            "test_id",
+            "run"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 158
+        }
+      ],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "_dt"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "platform",
+          "specifiers": [
+            "platform"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "shutil",
+          "specifiers": [
+            "shutil"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "urllib.error",
+          "specifiers": [
+            "urllib.error"
+          ]
+        },
+        {
+          "source": "urllib.parse",
+          "specifiers": [
+            "urllib.parse"
+          ]
+        },
+        {
+          "source": "urllib.request",
+          "specifiers": [
+            "urllib.request"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "Out",
+        "resolved",
+        "run_capture",
+        "stream",
+        "load_suite",
+        "host_triple",
+        "this_os",
+        "this_arch",
+        "applies_here",
+        "why_not_here",
+        "repository",
+        "sha256_of",
+        "describe_corpus",
+        "exe_key",
+        "package_name",
+        "Cargo",
+        "run_stage",
+        "run_setup",
+        "parse_features",
+        "matches",
+        "check_features",
+        "version_key",
+        "latest_core_tag",
+        "exe",
+        "cargo_target_dir",
+        "cargo_with_progress",
+        "cache_dir",
+        "prepare_core",
+        "core_reads_archives",
+        "pack_plugin",
+        "build_plugin_files",
+        "run_contract",
+        "info_text",
+        "plugin_names",
+        "fetch_readers",
+        "corpus_through_core",
+        "env_info",
+        "read_corpus_reports",
+        "tail",
+        "write_summary",
+        "main"
+      ],
+      "totalLines": 1394,
+      "hasStructuralAnalysis": true
+    },
+    "scripts/test-flatpak.sh": {
+      "filePath": "scripts/test-flatpak.sh",
+      "contentHash": "26455b2167071edfd090ff64934b448cc8296f6e19aa15b53a75484724e88fb6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 78,
       "hasStructuralAnalysis": false
     },
     "scripts/test-install.sh": {
@@ -587,12 +1300,62 @@
     },
     "site-src/index.html": {
       "filePath": "site-src/index.html",
-      "contentHash": "9c41e9d94a567fd76dcaa0d2a2832eb833e300acc0c0f9ab408f69a8dfd81615",
+      "contentHash": "94fb93a11aa51e88adb3b8d29944d1cc2358cdbd4550f712b4bf58ffe0d97830",
       "functions": [],
       "classes": [],
       "imports": [],
       "exports": [],
-      "totalLines": 39,
+      "totalLines": 47,
+      "hasStructuralAnalysis": false
+    },
+    "tests/suite.json": {
+      "filePath": "tests/suite.json",
+      "contentHash": "19618647d6e3ac76445b2b81275f5728e9da6978e0527620b48af775fd4acf82",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 166,
+      "hasStructuralAnalysis": false
+    },
+    "tests/test-apt-install.sh": {
+      "filePath": "tests/test-apt-install.sh",
+      "contentHash": "5184a642132f39081b0ed26e315ffd6c80eb56d8d98ca841e2c321de9b4fab5d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 98,
+      "hasStructuralAnalysis": false
+    },
+    "tests/test-release-checks.sh": {
+      "filePath": "tests/test-release-checks.sh",
+      "contentHash": "4f67d070fb1486c7067db05fef81db6d010202bb2d54ffbcf3bd2998e44ee380",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 124,
+      "hasStructuralAnalysis": false
+    },
+    "tests/test-site.sh": {
+      "filePath": "tests/test-site.sh",
+      "contentHash": "37289dfc5cbd4568accefbab3edc8259640e1964d95087a77952e52cc78e1ea8",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 59,
+      "hasStructuralAnalysis": false
+    },
+    "tests/test-wait-for-ci.sh": {
+      "filePath": "tests/test-wait-for-ci.sh",
+      "contentHash": "6a9dd04dacefdf37078fd3c79240e8621975ea215703e6d551244a9051f8bd68",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 116,
       "hasStructuralAnalysis": false
     }
   }

@@ -1,40 +1,35 @@
 {
-  "version": 1,
-  "generatedAt": "2026-11-08T00:00:00.000Z",
-  "projectRoot": "/home/mat/Documents/src/oxiguitar-packages",
-  "gitCommitHash": "6479fe72b25847de7ec5fecf0b8a578ce08aedef",
-  "totalNodes": 43,
-  "totalEdges": 37,
-  "totalLayers": 6,
-  "tourSteps": 7,
-  "layers": [
-    "CI/CD Layer",
-    "Scripts Layer",
-    "Plugin Layer",
-    "Configuration Layer",
-    "Documentation Layer",
-    "Site Layer"
-  ],
-  "nodeTypes": {
-    "pipeline": 6,
-    "document": 8,
-    "config": 9,
-    "file": 20
-  },
-  "edgeTypes": {
-    "related": 35,
-    "triggers": 2
-  },
-  "validation": {
-    "approved": true,
-    "issues": 0,
-    "warnings": 13
-<<<<<<< HEAD
-  },
-  "lastAnalyzedCommit": "3567b1d2048946b5dc0b201ed225a9a90ced33d5",
-  "graphCommit": "3567b1d2048946b5dc0b201ed225a9a90ced33d5"
-}
-=======
+  "lastAnalyzedCommit": "f10dcdf52abb281525ee79ef1081526decc5f4e7",
+  "graphCommit": "f10dcdf52abb281525ee79ef1081526decc5f4e7",
+  "analyzedAt": "2026-12-13T10:42:54.000Z",
+  "lastAnalyzedAt": "2026-12-13T10:42:54.000Z",
+  "gitCommitHash": "f10dcdf52abb281525ee79ef1081526decc5f4e7",
+  "graphVersion": "1.0.0",
+  "version": "1.0.0",
+  "analyzedFiles": 65,
+  "stats": {
+    "totalNodes": 94,
+    "totalEdges": 167,
+    "totalLayers": 7,
+    "totalTourStops": 9,
+    "filesScanned": 65,
+    "nodeTypes": {
+      "class": 4,
+      "config": 13,
+      "document": 16,
+      "file": 29,
+      "function": 25,
+      "pipeline": 7
+    },
+    "edgeTypes": {
+      "configures": 12,
+      "contains": 29,
+      "depends_on": 55,
+      "documents": 7,
+      "exports": 2,
+      "references": 62
+    },
+    "layersCovered": 65,
+    "unassignedFileNodes": 0
   }
 }
->>>>>>> origin/develop
