@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "algorithm": "louvain",
-  "totalFiles": 46,
-  "totalBatches": 6,
+  "totalFiles": 65,
+  "totalBatches": 8,
   "exportsByPath": {
     "plugins/trial/first/src/lib.rs": [
       "Trial"
@@ -10,7 +10,50 @@
     "plugins/trial/second/src/lib.rs": [
       "Trial"
     ],
-    "scripts/plugin-package/windows.iss": []
+    "scripts/plugin-package/windows.iss": [],
+    "scripts/test-all.py": [
+      "Out",
+      "resolved",
+      "run_capture",
+      "stream",
+      "load_suite",
+      "host_triple",
+      "this_os",
+      "this_arch",
+      "applies_here",
+      "why_not_here",
+      "repository",
+      "sha256_of",
+      "describe_corpus",
+      "exe_key",
+      "package_name",
+      "Cargo",
+      "run_stage",
+      "run_setup",
+      "parse_features",
+      "matches",
+      "check_features",
+      "version_key",
+      "latest_core_tag",
+      "exe",
+      "cargo_target_dir",
+      "cargo_with_progress",
+      "cache_dir",
+      "prepare_core",
+      "core_reads_archives",
+      "pack_plugin",
+      "build_plugin_files",
+      "run_contract",
+      "info_text",
+      "plugin_names",
+      "fetch_readers",
+      "corpus_through_core",
+      "env_info",
+      "read_corpus_reports",
+      "tail",
+      "write_summary",
+      "main"
+    ]
   },
   "batches": [
     {
@@ -19,7 +62,13 @@
         {
           "path": ".github/workflows/ci.yml",
           "language": "yaml",
-          "sizeLines": 223,
+          "sizeLines": 229,
+          "fileCategory": "infra"
+        },
+        {
+          "path": ".github/workflows/docs.yml",
+          "language": "yaml",
+          "sizeLines": 61,
           "fileCategory": "infra"
         },
         {
@@ -31,30 +80,31 @@
         {
           "path": ".github/workflows/plugin-release-try.yml",
           "language": "yaml",
-          "sizeLines": 76,
+          "sizeLines": 169,
           "fileCategory": "infra"
         },
         {
           "path": ".github/workflows/plugin-release.yml",
           "language": "yaml",
-          "sizeLines": 467,
+          "sizeLines": 486,
           "fileCategory": "infra"
         },
         {
           "path": ".github/workflows/release.yml",
           "language": "yaml",
-          "sizeLines": 193,
+          "sizeLines": 261,
           "fileCategory": "infra"
         },
         {
           "path": ".github/workflows/site.yml",
           "language": "yaml",
-          "sizeLines": 111,
+          "sizeLines": 155,
           "fileCategory": "infra"
         }
       ],
       "batchImportData": {
         ".github/workflows/ci.yml": [],
+        ".github/workflows/docs.yml": [],
         ".github/workflows/plugin-publish.yml": [],
         ".github/workflows/plugin-release-try.yml": [],
         ".github/workflows/plugin-release.yml": [],
@@ -67,56 +117,33 @@
       "batchIndex": 2,
       "files": [
         {
-          "path": ".ua/fingerprints.json",
-          "language": "json",
-          "sizeLines": 598,
-          "fileCategory": "config"
+          "path": "CHANGELOG.md",
+          "language": "markdown",
+          "sizeLines": 73,
+          "fileCategory": "docs"
         },
-        {
-          "path": ".ua/knowledge-graph.json",
-          "language": "json",
-          "sizeLines": 1021,
-          "fileCategory": "config"
-        },
-        {
-          "path": ".ua/meta.json",
-          "language": "json",
-          "sizeLines": 33,
-          "fileCategory": "config"
-        }
-      ],
-      "batchImportData": {
-        ".ua/fingerprints.json": [],
-        ".ua/knowledge-graph.json": [],
-        ".ua/meta.json": []
-      },
-      "neighborMap": {}
-    },
-    {
-      "batchIndex": 3,
-      "files": [
         {
           "path": "CLAUDE.md",
           "language": "markdown",
-          "sizeLines": 33,
+          "sizeLines": 35,
           "fileCategory": "docs"
         },
         {
           "path": "CONTRIBUTING.md",
           "language": "markdown",
-          "sizeLines": 42,
+          "sizeLines": 24,
           "fileCategory": "docs"
         },
         {
           "path": "README.md",
           "language": "markdown",
-          "sizeLines": 122,
+          "sizeLines": 157,
           "fileCategory": "docs"
         },
         {
           "path": "RELEASING.md",
           "language": "markdown",
-          "sizeLines": 104,
+          "sizeLines": 165,
           "fileCategory": "docs"
         },
         {
@@ -134,13 +161,13 @@
         {
           "path": "other-repositories.txt",
           "language": "txt",
-          "sizeLines": 5,
+          "sizeLines": 9,
           "fileCategory": "docs"
         },
         {
           "path": "repositories.txt",
           "language": "txt",
-          "sizeLines": 13,
+          "sizeLines": 25,
           "fileCategory": "docs"
         },
         {
@@ -151,6 +178,7 @@
         }
       ],
       "batchImportData": {
+        "CHANGELOG.md": [],
         "CLAUDE.md": [],
         "CONTRIBUTING.md": [],
         "README.md": [],
@@ -164,36 +192,119 @@
       "neighborMap": {}
     },
     {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": "docs/manual/src/README.md",
+          "language": "markdown",
+          "sizeLines": 18,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/SUMMARY.md",
+          "language": "markdown",
+          "sizeLines": 11,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/credits.md",
+          "language": "markdown",
+          "sizeLines": 25,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/features.md",
+          "language": "markdown",
+          "sizeLines": 40,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/how-it-works.md",
+          "language": "markdown",
+          "sizeLines": 44,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/plugins.md",
+          "language": "markdown",
+          "sizeLines": 28,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/requirements.md",
+          "language": "markdown",
+          "sizeLines": 21,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/testing.md",
+          "language": "markdown",
+          "sizeLines": 67,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/use-cases.md",
+          "language": "markdown",
+          "sizeLines": 57,
+          "fileCategory": "docs"
+        }
+      ],
+      "batchImportData": {
+        "docs/manual/src/README.md": [],
+        "docs/manual/src/SUMMARY.md": [],
+        "docs/manual/src/credits.md": [],
+        "docs/manual/src/features.md": [],
+        "docs/manual/src/how-it-works.md": [],
+        "docs/manual/src/plugins.md": [],
+        "docs/manual/src/requirements.md": [],
+        "docs/manual/src/testing.md": [],
+        "docs/manual/src/use-cases.md": []
+      },
+      "neighborMap": {}
+    },
+    {
       "batchIndex": 4,
       "files": [
         {
-          "path": "scripts/build-site.sh",
+          "path": "scripts/apt-install.sh",
           "language": "shell",
-          "sizeLines": 124,
+          "sizeLines": 140,
           "fileCategory": "script"
         },
         {
-          "path": "scripts/check-dco.sh",
+          "path": "scripts/build-site.sh",
           "language": "shell",
-          "sizeLines": 70,
+          "sizeLines": 140,
           "fileCategory": "script"
         },
         {
           "path": "scripts/fetch-packages.sh",
           "language": "shell",
-          "sizeLines": 53,
+          "sizeLines": 55,
+          "fileCategory": "script"
+        },
+        {
+          "path": "scripts/flatpak-repo.sh",
+          "language": "shell",
+          "sizeLines": 108,
           "fileCategory": "script"
         },
         {
           "path": "scripts/make-test-packages.sh",
           "language": "shell",
-          "sizeLines": 51,
+          "sizeLines": 55,
           "fileCategory": "script"
         },
         {
           "path": "scripts/make-winget-manifests.sh",
           "language": "shell",
           "sizeLines": 113,
+          "fileCategory": "script"
+        },
+        {
+          "path": "scripts/test-flatpak.sh",
+          "language": "shell",
+          "sizeLines": 77,
           "fileCategory": "script"
         },
         {
@@ -204,11 +315,13 @@
         }
       ],
       "batchImportData": {
+        "scripts/apt-install.sh": [],
         "scripts/build-site.sh": [],
-        "scripts/check-dco.sh": [],
         "scripts/fetch-packages.sh": [],
+        "scripts/flatpak-repo.sh": [],
         "scripts/make-test-packages.sh": [],
         "scripts/make-winget-manifests.sh": [],
+        "scripts/test-flatpak.sh": [],
         "scripts/test-install.sh": []
       },
       "neighborMap": {}
@@ -219,19 +332,25 @@
         {
           "path": "scripts/plugin-package/check-assets.sh",
           "language": "shell",
-          "sizeLines": 67,
+          "sizeLines": 69,
           "fileCategory": "script"
         },
         {
           "path": "scripts/plugin-package/check-glibc.sh",
           "language": "shell",
-          "sizeLines": 36,
+          "sizeLines": 49,
           "fileCategory": "script"
         },
         {
           "path": "scripts/plugin-package/deb.sh",
           "language": "shell",
           "sizeLines": 102,
+          "fileCategory": "script"
+        },
+        {
+          "path": "scripts/plugin-package/flatpak.sh",
+          "language": "shell",
+          "sizeLines": 116,
           "fileCategory": "script"
         },
         {
@@ -249,7 +368,7 @@
         {
           "path": "scripts/plugin-package/specs.sh",
           "language": "shell",
-          "sizeLines": 35,
+          "sizeLines": 36,
           "fileCategory": "script"
         },
         {
@@ -263,6 +382,7 @@
         "scripts/plugin-package/check-assets.sh": [],
         "scripts/plugin-package/check-glibc.sh": [],
         "scripts/plugin-package/deb.sh": [],
+        "scripts/plugin-package/flatpak.sh": [],
         "scripts/plugin-package/macos-pkg.sh": [],
         "scripts/plugin-package/rpm.sh": [],
         "scripts/plugin-package/specs.sh": [],
@@ -274,16 +394,94 @@
       "batchIndex": 6,
       "files": [
         {
+          "path": "scripts/release/bump.sh",
+          "language": "shell",
+          "sizeLines": 98,
+          "fileCategory": "script"
+        },
+        {
+          "path": "scripts/release/test-bump.sh",
+          "language": "shell",
+          "sizeLines": 124,
+          "fileCategory": "script"
+        },
+        {
+          "path": "scripts/release/wait-for-ci.sh",
+          "language": "shell",
+          "sizeLines": 103,
+          "fileCategory": "script"
+        }
+      ],
+      "batchImportData": {
+        "scripts/release/bump.sh": [],
+        "scripts/release/test-bump.sh": [],
+        "scripts/release/wait-for-ci.sh": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 7,
+      "files": [
+        {
+          "path": "tests/suite.json",
+          "language": "json",
+          "sizeLines": 165,
+          "fileCategory": "config"
+        },
+        {
+          "path": "tests/test-apt-install.sh",
+          "language": "shell",
+          "sizeLines": 97,
+          "fileCategory": "script"
+        },
+        {
+          "path": "tests/test-release-checks.sh",
+          "language": "shell",
+          "sizeLines": 123,
+          "fileCategory": "script"
+        },
+        {
+          "path": "tests/test-site.sh",
+          "language": "shell",
+          "sizeLines": 58,
+          "fileCategory": "script"
+        },
+        {
+          "path": "tests/test-wait-for-ci.sh",
+          "language": "shell",
+          "sizeLines": 115,
+          "fileCategory": "script"
+        }
+      ],
+      "batchImportData": {
+        "tests/suite.json": [],
+        "tests/test-apt-install.sh": [],
+        "tests/test-release-checks.sh": [],
+        "tests/test-site.sh": [],
+        "tests/test-wait-for-ci.sh": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 8,
+      "files": [
+        {
           "path": ".github/dependabot.yml",
           "language": "yaml",
-          "sizeLines": 16,
+          "sizeLines": 18,
           "fileCategory": "config"
         },
         {
           "path": ".github/pull_request_template.md",
           "language": "markdown",
-          "sizeLines": 15,
+          "sizeLines": 14,
           "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/book.toml",
+          "language": "toml",
+          "sizeLines": 19,
+          "fileCategory": "config"
         },
         {
           "path": "docs/winget.md",
@@ -300,7 +498,7 @@
         {
           "path": "plugins/trial/build-oxp.sh",
           "language": "shell",
-          "sizeLines": 48,
+          "sizeLines": 65,
           "fileCategory": "script"
         },
         {
@@ -346,27 +544,22 @@
           "fileCategory": "code"
         },
         {
-          "path": "scripts/release/bump.sh",
-          "language": "shell",
-          "sizeLines": 97,
-          "fileCategory": "script"
-        },
-        {
-          "path": "scripts/release/test-bump.sh",
-          "language": "shell",
-          "sizeLines": 121,
-          "fileCategory": "script"
+          "path": "scripts/test-all.py",
+          "language": "python",
+          "sizeLines": 1393,
+          "fileCategory": "code"
         },
         {
           "path": "site-src/index.html",
           "language": "html",
-          "sizeLines": 38,
+          "sizeLines": 46,
           "fileCategory": "markup"
         }
       ],
       "batchImportData": {
         ".github/dependabot.yml": [],
         ".github/pull_request_template.md": [],
+        "docs/manual/book.toml": [],
         "docs/winget.md": [],
         "plugins/trial/Cargo.toml": [],
         "plugins/trial/build-oxp.sh": [],
@@ -377,8 +570,7 @@
         "plugins/trial/second/manifest.json": [],
         "plugins/trial/second/src/lib.rs": [],
         "scripts/plugin-package/windows.iss": [],
-        "scripts/release/bump.sh": [],
-        "scripts/release/test-bump.sh": [],
+        "scripts/test-all.py": [],
         "site-src/index.html": []
       },
       "neighborMap": {}

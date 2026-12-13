@@ -1,23 +1,29 @@
 {
   "scriptCompleted": true,
-  "contentDigest": "9b9adacad8c4f519d008f7b7b0e375a2e661eba895f486cf41477e7bc6e8da88",
+  "contentDigest": "48afe84082a33bc340226d5d4ce514839facfb98205f7b04b98345ac1a0fa031",
   "files": [
     {
       "path": ".github/dependabot.yml",
       "language": "yaml",
-      "sizeLines": 16,
+      "sizeLines": 18,
       "fileCategory": "config"
     },
     {
       "path": ".github/pull_request_template.md",
       "language": "markdown",
-      "sizeLines": 15,
+      "sizeLines": 14,
       "fileCategory": "docs"
     },
     {
       "path": ".github/workflows/ci.yml",
       "language": "yaml",
-      "sizeLines": 223,
+      "sizeLines": 229,
+      "fileCategory": "infra"
+    },
+    {
+      "path": ".github/workflows/docs.yml",
+      "language": "yaml",
+      "sizeLines": 61,
       "fileCategory": "infra"
     },
     {
@@ -29,67 +35,55 @@
     {
       "path": ".github/workflows/plugin-release-try.yml",
       "language": "yaml",
-      "sizeLines": 76,
+      "sizeLines": 169,
       "fileCategory": "infra"
     },
     {
       "path": ".github/workflows/plugin-release.yml",
       "language": "yaml",
-      "sizeLines": 467,
+      "sizeLines": 486,
       "fileCategory": "infra"
     },
     {
       "path": ".github/workflows/release.yml",
       "language": "yaml",
-      "sizeLines": 193,
+      "sizeLines": 261,
       "fileCategory": "infra"
     },
     {
       "path": ".github/workflows/site.yml",
       "language": "yaml",
-      "sizeLines": 111,
+      "sizeLines": 155,
       "fileCategory": "infra"
     },
     {
-      "path": ".ua/fingerprints.json",
-      "language": "json",
-      "sizeLines": 598,
-      "fileCategory": "config"
-    },
-    {
-      "path": ".ua/knowledge-graph.json",
-      "language": "json",
-      "sizeLines": 1021,
-      "fileCategory": "config"
-    },
-    {
-      "path": ".ua/meta.json",
-      "language": "json",
-      "sizeLines": 33,
-      "fileCategory": "config"
+      "path": "CHANGELOG.md",
+      "language": "markdown",
+      "sizeLines": 73,
+      "fileCategory": "docs"
     },
     {
       "path": "CLAUDE.md",
       "language": "markdown",
-      "sizeLines": 33,
+      "sizeLines": 35,
       "fileCategory": "docs"
     },
     {
       "path": "CONTRIBUTING.md",
       "language": "markdown",
-      "sizeLines": 42,
+      "sizeLines": 24,
       "fileCategory": "docs"
     },
     {
       "path": "README.md",
       "language": "markdown",
-      "sizeLines": 122,
+      "sizeLines": 157,
       "fileCategory": "docs"
     },
     {
       "path": "RELEASING.md",
       "language": "markdown",
-      "sizeLines": 104,
+      "sizeLines": 165,
       "fileCategory": "docs"
     },
     {
@@ -105,6 +99,66 @@
       "fileCategory": "config"
     },
     {
+      "path": "docs/manual/book.toml",
+      "language": "toml",
+      "sizeLines": 19,
+      "fileCategory": "config"
+    },
+    {
+      "path": "docs/manual/src/README.md",
+      "language": "markdown",
+      "sizeLines": 18,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/SUMMARY.md",
+      "language": "markdown",
+      "sizeLines": 11,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/credits.md",
+      "language": "markdown",
+      "sizeLines": 25,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/features.md",
+      "language": "markdown",
+      "sizeLines": 40,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/how-it-works.md",
+      "language": "markdown",
+      "sizeLines": 44,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/plugins.md",
+      "language": "markdown",
+      "sizeLines": 28,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/requirements.md",
+      "language": "markdown",
+      "sizeLines": 21,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/testing.md",
+      "language": "markdown",
+      "sizeLines": 67,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/manual/src/use-cases.md",
+      "language": "markdown",
+      "sizeLines": 57,
+      "fileCategory": "docs"
+    },
+    {
       "path": "docs/winget.md",
       "language": "markdown",
       "sizeLines": 45,
@@ -113,7 +167,7 @@
     {
       "path": "other-repositories.txt",
       "language": "txt",
-      "sizeLines": 5,
+      "sizeLines": 9,
       "fileCategory": "docs"
     },
     {
@@ -125,7 +179,7 @@
     {
       "path": "plugins/trial/build-oxp.sh",
       "language": "shell",
-      "sizeLines": 48,
+      "sizeLines": 65,
       "fileCategory": "script"
     },
     {
@@ -167,7 +221,7 @@
     {
       "path": "repositories.txt",
       "language": "txt",
-      "sizeLines": 13,
+      "sizeLines": 25,
       "fileCategory": "docs"
     },
     {
@@ -177,27 +231,33 @@
       "fileCategory": "config"
     },
     {
-      "path": "scripts/build-site.sh",
+      "path": "scripts/apt-install.sh",
       "language": "shell",
-      "sizeLines": 124,
+      "sizeLines": 140,
       "fileCategory": "script"
     },
     {
-      "path": "scripts/check-dco.sh",
+      "path": "scripts/build-site.sh",
       "language": "shell",
-      "sizeLines": 70,
+      "sizeLines": 140,
       "fileCategory": "script"
     },
     {
       "path": "scripts/fetch-packages.sh",
       "language": "shell",
-      "sizeLines": 53,
+      "sizeLines": 55,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/flatpak-repo.sh",
+      "language": "shell",
+      "sizeLines": 108,
       "fileCategory": "script"
     },
     {
       "path": "scripts/make-test-packages.sh",
       "language": "shell",
-      "sizeLines": 51,
+      "sizeLines": 55,
       "fileCategory": "script"
     },
     {
@@ -209,19 +269,25 @@
     {
       "path": "scripts/plugin-package/check-assets.sh",
       "language": "shell",
-      "sizeLines": 67,
+      "sizeLines": 69,
       "fileCategory": "script"
     },
     {
       "path": "scripts/plugin-package/check-glibc.sh",
       "language": "shell",
-      "sizeLines": 36,
+      "sizeLines": 49,
       "fileCategory": "script"
     },
     {
       "path": "scripts/plugin-package/deb.sh",
       "language": "shell",
       "sizeLines": 102,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/plugin-package/flatpak.sh",
+      "language": "shell",
+      "sizeLines": 116,
       "fileCategory": "script"
     },
     {
@@ -239,7 +305,7 @@
     {
       "path": "scripts/plugin-package/specs.sh",
       "language": "shell",
-      "sizeLines": 35,
+      "sizeLines": 36,
       "fileCategory": "script"
     },
     {
@@ -257,13 +323,31 @@
     {
       "path": "scripts/release/bump.sh",
       "language": "shell",
-      "sizeLines": 97,
+      "sizeLines": 98,
       "fileCategory": "script"
     },
     {
       "path": "scripts/release/test-bump.sh",
       "language": "shell",
-      "sizeLines": 121,
+      "sizeLines": 124,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/release/wait-for-ci.sh",
+      "language": "shell",
+      "sizeLines": 103,
+      "fileCategory": "script"
+    },
+    {
+      "path": "scripts/test-all.py",
+      "language": "python",
+      "sizeLines": 1393,
+      "fileCategory": "code"
+    },
+    {
+      "path": "scripts/test-flatpak.sh",
+      "language": "shell",
+      "sizeLines": 77,
       "fileCategory": "script"
     },
     {
@@ -275,33 +359,64 @@
     {
       "path": "site-src/index.html",
       "language": "html",
-      "sizeLines": 38,
+      "sizeLines": 46,
       "fileCategory": "markup"
+    },
+    {
+      "path": "tests/suite.json",
+      "language": "json",
+      "sizeLines": 165,
+      "fileCategory": "config"
+    },
+    {
+      "path": "tests/test-apt-install.sh",
+      "language": "shell",
+      "sizeLines": 97,
+      "fileCategory": "script"
+    },
+    {
+      "path": "tests/test-release-checks.sh",
+      "language": "shell",
+      "sizeLines": 123,
+      "fileCategory": "script"
+    },
+    {
+      "path": "tests/test-site.sh",
+      "language": "shell",
+      "sizeLines": 58,
+      "fileCategory": "script"
+    },
+    {
+      "path": "tests/test-wait-for-ci.sh",
+      "language": "shell",
+      "sizeLines": 115,
+      "fileCategory": "script"
     }
   ],
-  "totalFiles": 46,
+  "totalFiles": 65,
   "filteredByIgnore": 0,
   "estimatedComplexity": "moderate",
   "failures": [],
   "stats": {
-    "filesScanned": 46,
+    "filesScanned": 65,
     "byCategory": {
-      "config": 12,
-      "docs": 8,
-      "infra": 6,
-      "script": 16,
-      "code": 3,
+      "config": 11,
+      "docs": 18,
+      "infra": 7,
+      "script": 24,
+      "code": 4,
       "markup": 1
     },
     "byLanguage": {
-      "yaml": 7,
-      "markdown": 6,
-      "json": 5,
-      "toml": 6,
+      "yaml": 8,
+      "markdown": 16,
+      "toml": 7,
       "txt": 2,
-      "shell": 16,
+      "shell": 24,
+      "json": 3,
       "rust": 2,
       "iss": 1,
+      "python": 1,
       "html": 1
     }
   }
