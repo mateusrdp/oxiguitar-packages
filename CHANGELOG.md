@@ -29,10 +29,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **The trial plugins' `--locked` build works again** (15 Dec 2026): Dependabot's #50 (23 Nov 2026) moved `plugins/trial/Cargo.lock` to oxiguitar-plugin v0.21.3 but left `plugins/trial/Cargo.toml` asking for v0.11.0, so `build-oxp.sh` and the plugins' tests stopped with "cannot update the lock file". No CI job caught it: the Rust jobs wait for a root `Cargo.toml`, and this repository has none. The manifest now asks for v0.21.3, the tag the lock already pins; `scripts/test-all.py`'s trial-plugin stages are the check.
+- **The Understand-Anything knowledge graph is valid again** (13 Dec 2026). The graph #61 committed carried merge-conflict markers, which made `.ua/knowledge-graph.json` invalid JSON; #73 rebuilt it with every file covered (94 nodes, 167 edges, 7 layers, 9 tour stops). The two `.ua/intermediate/` build artifacts #61 committed against `.gitignore` are no longer tracked. This PR changes no graph content.
 - **A release no longer stops on a red `ci-success` that a rerun would fix** (oxiguitar 0.21.8, 24 Nov 2026: a slow Ubuntu mirror failed the NET-5 job, and its rerun passed). The Release workflow's waits for CI, on develop and on the release commit, now run the failed jobs again when `ci-success` fails, twice at most, and go on waiting (`scripts/release/wait-for-ci.sh`, tested by `tests/test-wait-for-ci.sh`). This needs the release App's **Actions: Read and write** permission: RELEASING.md, "When CI fails during a release".
 - **A slow or stalled Ubuntu mirror no longer fails a job** (24 Nov 2026: the v0.21.8 packages' AppImage job failed three times on a 185 kB/s mirror although each try had downloaded more). CI, the Site workflow, the plugin release workflow and its trial install packages with `scripts/apt-install.sh` (the same file as OxiGuitar's). It watches the bytes in apt's download folders and stops apt only when they have not grown for 2 minutes (`APT_STALL_SECONDS`), then tries again on the next mirror, up to 5 times (`APT_TRIES`); while they grow, it lets apt finish however long that takes. It keeps what it downloaded and never stops dpkg half way. Its steps' timeouts are 60 minutes, as a last resort. Tested by `tests/test-apt-install.sh`.
 
 - **Running Release again after a stopped run failed when anything had been merged into develop since** (oxiguitar-alsa 0.1.2, 23 Nov 2026: three Dependabot merges after `Release 0.1.2`, so the workflow tried to bump the same version again and `bump.sh` refused). It now finds the release commit anywhere since the latest tag, waits for that commit's CI and merges and tags exactly it.
+
+### Security
+
+- **serde 1.0.230**: the version we used (serde 1.0.229, with serde_core and serde_derive) was yanked from crates.io.
 
 ### Changed
 

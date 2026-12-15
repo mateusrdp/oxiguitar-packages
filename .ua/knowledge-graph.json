@@ -1,893 +1,2551 @@
 {
+  "version": "1.0.0",
+  "project": {
+    "name": "oxiguitar-packages",
+    "languages": [
+      "rust",
+      "yaml",
+      "markdown",
+      "toml",
+      "shell",
+      "python",
+      "json",
+      "html"
+    ],
+    "frameworks": [],
+    "description": "The apt, dnf and Flatpak repositories OxiGuitar and its plugins are installed from on Linux: the scripts that build the signed package site from each project's latest published release, the reusable release and publish workflows every plugin repository calls, the one-button release, and the trial plugins the packaging is tried on. No program here — only the machinery that keeps OxiGuitar up to date.",
+    "analyzedAt": "2026-12-13T10:42:54.000Z",
+    "gitCommitHash": "f10dcdf52abb281525ee79ef1081526decc5f4e7"
+  },
   "nodes": [
     {
       "id": "pipeline:.github/workflows/ci.yml",
       "type": "pipeline",
       "name": "ci.yml",
       "filePath": ".github/workflows/ci.yml",
-      "summary": "CI workflow running formatting, lint, tests, license check and sign-off validation; ci-success job gates merges to develop and main.",
+      "summary": "Formatting, lint, tests and licence check. The final job, ci-success, passes only if every other job passed; branch rules require it before anything merges into develop or main. The Rust jobs (rust, fmt, lint, deny) wait for a Cargo.toml: this repository has none at its root, so they are skipped and ci-success counts that as passing. The rest tests the repository's own machinery: the script tests (test-bump, test-wait-for-ci, test-apt-install, test-release-checks), the Features-page check via scripts/test-all.py --features-only, the test packages of scripts/make-test-packages.sh, the site build of scripts/build-site.sh, installing from it in Debian and Fedora containers (scripts/test-install.sh) and the winget manifests against a made-up sample (scripts/make-winget-manifests.sh). System packages go in through scripts/apt-install.sh.",
+      "complexity": "moderate",
       "tags": [
-        "ci-cd",
-        "testing",
-        "quality-gate",
-        "deployment"
-      ],
-      "complexity": "moderate"
+        "ci",
+        "github-actions",
+        "testing"
+      ]
     },
     {
-      "id": "pipeline:.github/workflows/plugin-publish.yml",
+      "id": "pipeline:.github/workflows/docs.yml",
       "type": "pipeline",
-      "name": "plugin-publish.yml",
-      "filePath": ".github/workflows/plugin-publish.yml",
-      "summary": "Publishes a plugin release: verifies release artifacts, sends repository_dispatch to oxiguitar-packages to update apt/dnf repositories.",
+      "name": "docs.yml",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds the packages manual with mdBook on every pull request and on demand, so a PR that touches the manual shows whether it renders. Publishing to GitHub Pages is site.yml's job, from main.",
+      "complexity": "simple",
       "tags": [
-        "ci-cd",
-        "deployment",
-        "plugin",
-        "release"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "pipeline:.github/workflows/plugin-release-try.yml",
-      "type": "pipeline",
-      "name": "plugin-release-try.yml",
-      "filePath": ".github/workflows/plugin-release-try.yml",
-      "summary": "Trial plugin release workflow for testing the release pipeline without publishing.",
-      "tags": [
-        "ci-cd",
-        "testing",
-        "plugin",
-        "release"
-      ],
-      "complexity": "simple"
+        "ci",
+        "github-actions",
+        "documentation",
+        "mdbook"
+      ]
     },
     {
       "id": "pipeline:.github/workflows/plugin-release.yml",
       "type": "pipeline",
       "name": "plugin-release.yml",
       "filePath": ".github/workflows/plugin-release.yml",
-      "summary": "Builds plugin .oxp packages for Linux x86_64, aarch64, Windows x86_64, ARM64, and macOS universal; produces deb, rpm, zip, and Inno Setup installers.",
+      "summary": "The reusable release workflow every plugin repository calls at @main: given a tag, it builds the plugin with the repository's build-oxp.sh (default ./build-oxp.sh), makes the Linux packages (scripts/plugin-package/deb.sh, rpm.sh, flatpak.sh), the Windows installers (windows.sh, Inno Setup) and the macOS package (macos-pkg.sh), checks every asset (check-assets.sh) and the glibc floor (check-glibc.sh), names each installed file (specs.sh), stages the release and drafts it. System packages go in through scripts/apt-install.sh. This repository is where it lives; plugin-release-try.yml tries it on the trial plugins.",
+      "complexity": "complex",
       "tags": [
-        "ci-cd",
-        "build",
-        "cross-platform",
-        "plugin",
-        "deployment"
-      ],
-      "complexity": "complex"
+        "release",
+        "packaging",
+        "github-actions"
+      ]
+    },
+    {
+      "id": "pipeline:.github/workflows/plugin-publish.yml",
+      "type": "pipeline",
+      "name": "plugin-publish.yml",
+      "filePath": ".github/workflows/plugin-publish.yml",
+      "summary": "The reusable publish workflow a plugin repository calls once a release is published: it checks the published assets (scripts/plugin-package/check-assets.sh) and updates the winget package with wingetcreate, from the WINGET_TOKEN secret. The first winget submission is made by hand from the manifests scripts/make-winget-manifests.sh writes; docs/winget.md has the details.",
+      "complexity": "moderate",
+      "tags": [
+        "release",
+        "publishing",
+        "github-actions"
+      ]
+    },
+    {
+      "id": "pipeline:.github/workflows/plugin-release-try.yml",
+      "type": "pipeline",
+      "name": "plugin-release-try.yml",
+      "filePath": ".github/workflows/plugin-release-try.yml",
+      "summary": "Tries plugin-release.yml on the trial plugins for pull requests that touch the packaging paths: it runs the release workflow against plugins/trial (first and second), checks the assets, builds the Flatpak repository with scripts/flatpak-repo.sh and tests it with scripts/test-flatpak.sh, so a change to the packaging scripts is exercised before it merges.",
+      "complexity": "moderate",
+      "tags": [
+        "ci",
+        "release",
+        "packaging",
+        "github-actions"
+      ]
     },
     {
       "id": "pipeline:.github/workflows/release.yml",
       "type": "pipeline",
       "name": "release.yml",
       "filePath": ".github/workflows/release.yml",
-      "summary": "Releases a repository from repositories.txt or other-repositories.txt: merges develop to main, tags the merge, pushes the tag to trigger the plugin's release workflow.",
+      "summary": "Releases one of the repositories listed in repositories.txt or other-repositories.txt, from the Actions > Release page: it checks the repository is listed, runs scripts/release/bump.sh to move every version and the CHANGELOG's [Unreleased] section, waits for CI with scripts/release/wait-for-ci.sh, then merges develop into main, tags vX.Y.Z and pushes — which starts that repository's own Release workflow. It acts through the 'OxiGuitar Release' GitHub App (RELEASE_APP_ID/RELEASE_APP_KEY), which carries the branch-rule bypass. RELEASING.md has the walkthrough.",
+      "complexity": "complex",
       "tags": [
-        "ci-cd",
         "release",
-        "deployment",
-        "versioning"
-      ],
-      "complexity": "moderate"
+        "github-actions"
+      ]
     },
     {
       "id": "pipeline:.github/workflows/site.yml",
       "type": "pipeline",
       "name": "site.yml",
       "filePath": ".github/workflows/site.yml",
-      "summary": "Builds apt and dnf repositories from the latest plugin releases, signs them with GPG, and publishes to GitHub Pages.",
+      "summary": "Builds and deploys the package site from main: on a repository_dispatch 'plugin-published' (sent with PACKAGES_TOKEN when a plugin publishes) or on demand, a hand-over job re-runs the build on main, then scripts/fetch-packages.sh downloads the latest published release's assets of every repository in repositories.txt (checking them against SHA256SUMS), scripts/build-site.sh builds and signs the apt, dnf and Flatpak repositories and the manual, the site is tested (scripts/test-install.sh, scripts/test-flatpak.sh) and deployed to GitHub Pages. Signed with APT_SIGNING_KEY/APT_SIGNING_PASSPHRASE.",
+      "complexity": "complex",
       "tags": [
-        "ci-cd",
-        "deployment",
-        "repository",
-        "signing"
-      ],
-      "complexity": "moderate"
+        "release",
+        "packaging",
+        "github-pages",
+        "github-actions"
+      ]
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "The project's changelog in Keep a Changelog format: every release of the packaging repository — the site, the release and publish workflows, the packaging scripts, the trial plugins, the checks — each release listing what it added, changed, fixed and removed. The [Unreleased] section is what a release moves under its version.",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "changelog",
+        "releases"
+      ]
     },
     {
       "id": "document:CLAUDE.md",
       "type": "document",
       "name": "CLAUDE.md",
       "filePath": "CLAUDE.md",
-      "summary": "Standing rules for working on oxiguitar-packages with Claude: conventions for branches, commits, and repository-specific guidelines.",
+      "summary": "The instructions for AI coding agents working in this repository: the standing rules (libraries exactly as published, never commit the corpus, no telemetry, no emojis, commits carry no trailers, the maintainer merges and tags), how to open PRs and check CI, the test suite (python3 scripts/test-all.py, the same file in every repository), and this repository's branches and Rust setup. Points at the manual's Features page and the trial plugins.",
+      "complexity": "moderate",
       "tags": [
         "documentation",
-        "conventions",
-        "development"
-      ],
-      "complexity": "simple"
+        "ai-workflow",
+        "rules"
+      ]
     },
     {
       "id": "document:CONTRIBUTING.md",
       "type": "document",
       "name": "CONTRIBUTING.md",
       "filePath": "CONTRIBUTING.md",
-      "summary": "Contribution guidelines covering branch and pull request workflow, and Developer Certificate of Origin sign-off requirements.",
+      "summary": "How to contribute: branch from develop and open pull requests against it (squash-merged; main holds released work and only the maintainer merges into it), CI must be green (ci-success sums up every job), every feature comes with tests and a row on the manual's Features page, run python3 scripts/test-all.py before opening. Points at OxiGuitar's contributing guide for the code standards.",
+      "complexity": "simple",
       "tags": [
         "documentation",
-        "conventions",
-        "development"
-      ],
-      "complexity": "simple"
+        "contributing"
+      ]
     },
     {
       "id": "document:README.md",
       "type": "document",
       "name": "README.md",
       "filePath": "README.md",
-      "summary": "Project overview with installation instructions for apt and dnf repositories, plugin packaging notes, and signing key documentation.",
+      "summary": "What this repository is: the apt, dnf and Flatpak repositories for OxiGuitar and its plugins — a package repository is a website laid out for your package manager, signed with one key, so your normal system updates keep everything current. The setup commands for Debian/Ubuntu (apt), Fedora (dnf) and Flatpak, what oxiguitar recommends and suggests (the plugins, the sound sets), and how the site is built (the scripts) and released (RELEASING.md).",
+      "complexity": "moderate",
       "tags": [
         "documentation",
-        "entry-point",
-        "overview",
-        "installation"
-      ],
-      "complexity": "moderate"
+        "readme",
+        "overview"
+      ]
     },
     {
       "id": "document:RELEASING.md",
       "type": "document",
       "name": "RELEASING.md",
       "filePath": "RELEASING.md",
-      "summary": "Release procedures: one-time GitHub App setup, granting the release app access to branch rules, and troubleshooting half-way workflow runs.",
+      "summary": "How a release is made: two clicks on github.com — Actions > Release > Run workflow picks the repository (any in repositories.txt or other-repositories.txt) and the version, the workflow bumps the versions and the CHANGELOG, waits for CI, merges develop into main and tags; then the maintainer publishes the draft, which starts the Site workflow. Covers the dry run, the audio-cpal exception (its release is the tag), what goes into the release notes, and the one-time setup (the signing key, the secrets).",
+      "complexity": "moderate",
       "tags": [
         "documentation",
-        "release",
-        "deployment"
-      ],
-      "complexity": "moderate"
+        "releases"
+      ]
     },
     {
       "id": "config:clippy.toml",
       "type": "config",
       "name": "clippy.toml",
       "filePath": "clippy.toml",
-      "summary": "Rust clippy linter configuration for the project.",
+      "summary": "Clippy's configuration for the Rust builds this repository runs (the trial plugins): MSRV 1.99, and unwrap, expect, panic and indexing allowed in tests.",
+      "complexity": "simple",
       "tags": [
         "configuration",
         "rust",
+        "clippy",
         "linting"
-      ],
-      "complexity": "simple"
+      ]
     },
     {
       "id": "config:deny.toml",
       "type": "config",
       "name": "deny.toml",
       "filePath": "deny.toml",
-      "summary": "cargo-deny configuration for dependency graph analysis, license compliance, advisory checks, banned crates, and source verification.",
+      "summary": "cargo-deny's configuration: CI fails on a dependency whose license is not listed (every license listed is compatible with GPL-3.0), on known security advisories, or on crates from unknown sources; it checks all features across the six targets the project builds and ships for, and allows the git sources the trial plugins' SDK dependency comes from.",
+      "complexity": "moderate",
       "tags": [
         "configuration",
-        "rust",
+        "licensing",
         "security",
-        "licensing"
-      ],
-      "complexity": "moderate"
+        "cargo-deny"
+      ]
     },
     {
-      "id": "document:other-repositories.txt",
-      "type": "document",
+      "id": "config:other-repositories.txt",
+      "type": "config",
       "name": "other-repositories.txt",
       "filePath": "other-repositories.txt",
-      "summary": "List of additional repositories beyond the primary apt and dnf ones.",
+      "summary": "The repositories released with the Release workflow that are not in the apt and dnf repositories (they have no .deb or .rpm): the Windows-only and macOS-only plugins (wasapi, coreaudio) and oxiguitar-audio-cpal, the library the four audio output plugins depend on by tag. One owner/name per line; release.yml checks this file and repositories.txt.",
+      "complexity": "simple",
       "tags": [
-        "documentation",
-        "metadata"
-      ],
-      "complexity": "simple"
+        "configuration",
+        "repositories",
+        "release"
+      ]
     },
     {
-      "id": "document:repositories.txt",
-      "type": "document",
+      "id": "config:repositories.txt",
+      "type": "config",
       "name": "repositories.txt",
       "filePath": "repositories.txt",
-      "summary": "List of repositories (apt and dnf) managed by this project for OxiGuitar and its plugins.",
+      "summary": "The repositories whose latest published release (a draft is never taken) goes into the apt and dnf repositories: OxiGuitar and its plugins, one owner/name per line. fetch-packages.sh takes each one's .deb and .rpm and checks them against the release's SHA256SUMS; release.yml checks this file and other-repositories.txt. Add a plugin by adding its line.",
+      "complexity": "simple",
       "tags": [
-        "documentation",
-        "metadata",
-        "configuration"
-      ],
-      "complexity": "simple"
+        "configuration",
+        "repositories",
+        "release"
+      ]
     },
     {
       "id": "config:rustfmt.toml",
       "type": "config",
       "name": "rustfmt.toml",
       "filePath": "rustfmt.toml",
-      "summary": "Rust formatting configuration for consistent code style.",
+      "summary": "rustfmt's configuration: edition 2024, 100-column width, field-init shorthand.",
+      "complexity": "simple",
       "tags": [
         "configuration",
         "rust",
         "formatting"
-      ],
-      "complexity": "simple"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's front page: what the project is — three signed package repositories (apt, dnf, Flatpak) for OxiGuitar and its plugins, no program here, only the scripts that build them from each project's latest published release — and package repositories, signing and Flatpak in plain words. Links to the installing page.",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "manual",
+        "readme",
+        "overview"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "type": "document",
+      "name": "SUMMARY.md",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The manual's table of contents (mdBook's SUMMARY): the front page and the seven chapters — installing from the repositories, the packages and their manuals, architecture and strategy, requirements and assumptions, features and their tests, testing, credits.",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "manual",
+        "table-of-contents"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "type": "document",
+      "name": "use-cases.md",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "Installing from the repositories: the once-only setup for Debian/Ubuntu (apt, with the key and sources), Fedora (dnf) and Flatpak (any Linux, the runtime from Flathub), what oxiguitar recommends and suggests, and how to add a plugin by name or upgrade everything.",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "manual",
+        "installation",
+        "usage"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "type": "document",
+      "name": "features.md",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Every feature of this repository and the tests that check it, as tables: the package repositories (the site built from scratch and signed, the Flatpak extensions, installation from the site, test packages), packaging for plugins (.oxp builds, release checks, installed names), the release and site workflows, and the checks in CI. Each row names the stage of tests/suite.json that checks it; the trial plugins aside, this repository has no Rust code of its own.",
+      "complexity": "moderate",
+      "tags": [
+        "documentation",
+        "manual",
+        "features"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/plugins.md",
+      "type": "document",
+      "name": "plugins.md",
+      "filePath": "docs/manual/src/plugins.md",
+      "summary": "The packages and their manuals: a table of every project — the package name (oxiguitar-…), the Flatpak short name, a link to its manual and what it does — from OxiGuitar itself through the file-format, output, effect and assistant plugins to the sound sets; and the two plugins not in the repositories because they exist only for one system (WASAPI, Core Audio).",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "manual",
+        "packages"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "type": "document",
+      "name": "requirements.md",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "Requirements and assumptions: for users (Debian 13/Ubuntu 24.04+ or Fedora 40+ with glibc 2.39+, or Flatpak with Flathub; x86_64 or ARM64), for the people running the site (the signing-key secrets APT_SIGNING_KEY/APT_SIGNING_PASSPHRASE, PACKAGES_TOKEN in each plugin repo, GitHub Pages from main), and the assumptions (releases made with the shared workflows, the site deployed from main, one signing key for everything).",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "manual",
+        "requirements"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "type": "document",
+      "name": "testing.md",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "Testing: every test runs with one command, python3 scripts/test-all.py, on your own machine, and tells you how to report a failure when something fails. Lists what each stage needs (shellcheck, the release checks' tools, the site's packaging tools, docker for the install check, winget, cargo), what it runs (shellcheck, bump.sh on made-up repos, the release checks, the site, the install, the winget manifests, the trial plugins), and points at the Features page.",
+      "complexity": "moderate",
+      "tags": [
+        "documentation",
+        "manual",
+        "testing"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "type": "document",
+      "name": "how-it-works.md",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "Architecture and strategy: the site is built from scratch each time — a plugin's publish workflow sends a plugin-published event, the Site workflow fetches the listed repositories' latest releases and checks the sums, builds and signs the apt, dnf and Flatpak repositories, installs from the result as a test, and publishes on GitHub Pages; nothing polls, a repository is added by adding its line to repositories.txt. Covers the packaging workflows plugins call from here, the one-button release, and the current limitations (Linux only, not on Flathub, recent systems for .deb/.rpm, one signing key).",
+      "complexity": "moderate",
+      "tags": [
+        "documentation",
+        "manual",
+        "architecture"
+      ]
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "type": "document",
+      "name": "credits.md",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Credits: the tools this project is mostly glue between — apt-ftparchive, dpkg-deb, rpmbuild, createrepo_c, Flatpak and OSTree, appstreamcli, GnuPG, Inno Setup, Apple's pkg tools, Flathub, GitHub Actions and Pages, mdBook, Bash and Python — with thanks to the packaging communities.",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "manual",
+        "credits",
+        "licensing"
+      ]
     },
     {
       "id": "file:scripts/build-site.sh",
       "type": "file",
       "name": "build-site.sh",
       "filePath": "scripts/build-site.sh",
-      "summary": "Builds the GitHub Pages site from site-src, installs dependencies, and outputs the built site for deployment.",
+      "summary": "Builds the package site from the fetched release assets: signs the apt repository (apt-ftparchive) and the dnf repository (createrepo_c), builds the Flatpak repository (scripts/flatpak-repo.sh), fills the landing page's placeholders from site-src/index.html and assembles the site directory, all signed with the one key. Used by .github/workflows/site.yml and tests/test-site.sh.",
+      "complexity": "complex",
       "tags": [
-        "script",
         "build",
-        "deployment",
+        "shell",
+        "packaging",
         "site"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "file:scripts/check-dco.sh",
-      "type": "file",
-      "name": "check-dco.sh",
-      "filePath": "scripts/check-dco.sh",
-      "summary": "Validates that commit messages include a valid Developer Certificate of Origin sign-off line.",
-      "tags": [
-        "script",
-        "quality-gate",
-        "conventions"
-      ],
-      "complexity": "moderate"
+      ]
     },
     {
       "id": "file:scripts/fetch-packages.sh",
       "type": "file",
       "name": "fetch-packages.sh",
       "filePath": "scripts/fetch-packages.sh",
-      "summary": "Downloads plugin packages from GitHub releases for building the apt/dnf repositories.",
+      "summary": "Downloads the latest published release's assets of every repository in repositories.txt (never a draft) into a folder, checking each file against the release's SHA256SUMS. Used by .github/workflows/site.yml before build-site.sh.",
+      "complexity": "moderate",
       "tags": [
-        "script",
-        "build",
-        "packages"
-      ],
-      "complexity": "simple"
+        "shell",
+        "download",
+        "site"
+      ]
+    },
+    {
+      "id": "file:scripts/flatpak-repo.sh",
+      "type": "file",
+      "name": "flatpak-repo.sh",
+      "filePath": "scripts/flatpak-repo.sh",
+      "summary": "Builds the Flatpak repository — the OSTree repository, the signed summary and the .flatpakrepo with the key — from the staged plugin files, the way flatpak remote-add expects to find it. Used by build-site.sh, test-flatpak.sh and plugin-release-try.yml.",
+      "complexity": "moderate",
+      "tags": [
+        "shell",
+        "packaging",
+        "flatpak"
+      ]
     },
     {
       "id": "file:scripts/make-test-packages.sh",
       "type": "file",
       "name": "make-test-packages.sh",
       "filePath": "scripts/make-test-packages.sh",
-      "summary": "Creates test .deb and .rpm packages from plugin artifacts for local installation verification.",
+      "summary": "Builds made-up test packages — a .deb, an .rpm and a Flatpak extension of a dummy plugin — with the repository's own packaging scripts (scripts/plugin-package/deb.sh, rpm.sh, flatpak.sh), so the site build and the install checks need no real release. Used by ci.yml and tests/test-site.sh.",
+      "complexity": "moderate",
       "tags": [
-        "script",
-        "testing",
-        "packages"
-      ],
-      "complexity": "moderate"
+        "build",
+        "shell",
+        "packaging",
+        "testing"
+      ]
     },
     {
       "id": "file:scripts/make-winget-manifests.sh",
       "type": "file",
       "name": "make-winget-manifests.sh",
       "filePath": "scripts/make-winget-manifests.sh",
-      "summary": "Generates Windows Package Manager (winget) manifests for OxiGuitar releases.",
+      "summary": "Writes the three winget manifest files (version, installer, default locale) of a plugin release for the first manual submission to microsoft/winget-pkgs; later releases are updated by wingetcreate in the plugin repository's publish workflow. With WINGET_SAMPLE=1 it writes made-up addresses and sums — what ci.yml's schema check uses. docs/winget.md has the walkthrough.",
+      "complexity": "moderate",
       "tags": [
-        "script",
-        "winget",
+        "shell",
         "windows",
-        "manifest"
-      ],
-      "complexity": "moderate"
+        "winget",
+        "packaging"
+      ]
+    },
+    {
+      "id": "file:scripts/test-flatpak.sh",
+      "type": "file",
+      "name": "test-flatpak.sh",
+      "filePath": "scripts/test-flatpak.sh",
+      "summary": "Installs OxiGuitar and plugins from a built Flatpak repository (scripts/flatpak-repo.sh's output) the way a user would, for this user only, and checks them in the sandbox. Used by site.yml and plugin-release-try.yml.",
+      "complexity": "moderate",
+      "tags": [
+        "testing",
+        "shell",
+        "flatpak"
+      ]
     },
     {
       "id": "file:scripts/test-install.sh",
       "type": "file",
       "name": "test-install.sh",
       "filePath": "scripts/test-install.sh",
-      "summary": "Tests installation of generated packages on target systems to verify they work correctly.",
+      "summary": "Installs the site's packages into Debian and Fedora Docker containers the way a user would — the apt and dnf routes — and checks what landed, signatures included. Needs Docker. Used by ci.yml and site.yml.",
+      "complexity": "moderate",
       "tags": [
-        "script",
         "testing",
-        "installation"
+        "shell",
+        "docker",
+        "site"
+      ]
+    },
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
       ],
-      "complexity": "simple"
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
     },
     {
       "id": "file:scripts/plugin-package/check-assets.sh",
       "type": "file",
       "name": "check-assets.sh",
       "filePath": "scripts/plugin-package/check-assets.sh",
-      "summary": "Validates that plugin release assets (checksums, file presence) match expected values.",
+      "summary": "Checks a staged release before it goes out: every expected file is there and in SHA256SUMS with the right sums, each plugin file is installed under the name specs.sh says (a Linux or Windows x86-64-v3 build beside the first), and a plugin for some systems only says which. Used by plugin-release.yml, plugin-publish.yml and plugin-release-try.yml; tests/test-release-checks.sh tries it on made-up files.",
+      "complexity": "complex",
       "tags": [
-        "script",
+        "packaging",
+        "shell",
         "validation",
-        "plugin",
-        "quality"
-      ],
-      "complexity": "moderate"
+        "release"
+      ]
     },
     {
       "id": "file:scripts/plugin-package/check-glibc.sh",
       "type": "file",
       "name": "check-glibc.sh",
       "filePath": "scripts/plugin-package/check-glibc.sh",
-      "summary": "Checks the glibc version on the build target to ensure compatibility with older Linux systems.",
+      "summary": "Checks that no ELF file of a release needs a newer glibc than the floor the .deb and .rpm packages allow (2.39), so an older system can install it. Used by plugin-release.yml; tried by tests/test-release-checks.sh.",
+      "complexity": "simple",
       "tags": [
-        "script",
-        "compatibility",
-        "linux"
-      ],
-      "complexity": "simple"
+        "packaging",
+        "shell",
+        "validation"
+      ]
     },
     {
       "id": "file:scripts/plugin-package/deb.sh",
       "type": "file",
       "name": "deb.sh",
       "filePath": "scripts/plugin-package/deb.sh",
-      "summary": "Builds .deb packages for OxiGuitar plugins on Linux, handling architecture-specific packaging.",
+      "summary": "Builds the .deb of one plugin: oxiguitar-NAME, putting the plugin file in /usr/lib/oxiguitar/plugins, the folder the core's own package uses. Runs on Debian or Ubuntu (dpkg-deb); the plugin's title, description, homepage, license and extra depends come from the environment. Used by plugin-release.yml and make-test-packages.sh.",
+      "complexity": "moderate",
       "tags": [
-        "script",
+        "packaging",
+        "shell",
         "deb",
-        "linux",
-        "plugin",
-        "packages"
-      ],
-      "complexity": "moderate"
+        "apt"
+      ]
+    },
+    {
+      "id": "file:scripts/plugin-package/flatpak.sh",
+      "type": "file",
+      "name": "flatpak.sh",
+      "filePath": "scripts/plugin-package/flatpak.sh",
+      "summary": "Builds the plugin's Flatpak extension — the runtime-independent part, for this machine's processor — into the OSTree repository flatpak-repo.sh assembles. Used by plugin-release.yml, make-test-packages.sh and plugin-release-try.yml.",
+      "complexity": "moderate",
+      "tags": [
+        "packaging",
+        "shell",
+        "flatpak"
+      ]
     },
     {
       "id": "file:scripts/plugin-package/macos-pkg.sh",
       "type": "file",
       "name": "macos-pkg.sh",
       "filePath": "scripts/plugin-package/macos-pkg.sh",
-      "summary": "Builds macOS installer packages for OxiGuitar plugins.",
+      "summary": "Builds the macOS .pkg installer of one plugin (Apple's pkgbuild and productbuild), for the macOS leg of a plugin release. Used by plugin-release.yml.",
+      "complexity": "simple",
       "tags": [
-        "script",
-        "macos",
-        "plugin",
-        "packages"
-      ],
-      "complexity": "moderate"
+        "packaging",
+        "shell",
+        "macos"
+      ]
     },
     {
       "id": "file:scripts/plugin-package/rpm.sh",
       "type": "file",
       "name": "rpm.sh",
       "filePath": "scripts/plugin-package/rpm.sh",
-      "summary": "Builds .rpm packages for OxiGuitar plugins on Linux, handling architecture-specific packaging.",
+      "summary": "Builds the .rpm of one plugin for the dnf repository (rpmbuild), carrying the same metadata the .deb does. Used by plugin-release.yml and make-test-packages.sh.",
+      "complexity": "moderate",
       "tags": [
-        "script",
+        "packaging",
+        "shell",
         "rpm",
-        "linux",
-        "plugin",
-        "packages"
-      ],
-      "complexity": "moderate"
+        "dnf"
+      ]
     },
     {
       "id": "file:scripts/plugin-package/specs.sh",
       "type": "file",
       "name": "specs.sh",
       "filePath": "scripts/plugin-package/specs.sh",
-      "summary": "Generates RPM spec file content for plugin packages.",
+      "summary": "The single source of truth for what each built file of a release is installed as: FILE.oxp for a plugin, and an x86-64-v3 build (FILE-VERSION-SYSTEM-x86_64-v3.oxp) as FILE-x86_64-v3.oxp beside it. Used by plugin-release.yml, plugin-release-try.yml and tests/test-release-checks.sh.",
+      "complexity": "simple",
       "tags": [
-        "script",
-        "rpm",
-        "spec",
-        "plugin"
-      ],
-      "complexity": "simple"
+        "packaging",
+        "shell",
+        "release"
+      ]
     },
     {
       "id": "file:scripts/plugin-package/windows.sh",
       "type": "file",
       "name": "windows.sh",
       "filePath": "scripts/plugin-package/windows.sh",
-      "summary": "Builds Windows installers for OxiGuitar plugins using Inno Setup, with the win function handling architecture-specific builds.",
+      "summary": "Builds the Windows installer of one plugin with Inno Setup: a per-user setup .exe, no administrator rights, x64 and arm64, from windows.iss with the built plugin files appended. Used by plugin-release.yml.",
+      "complexity": "moderate",
       "tags": [
-        "script",
-        "windows",
-        "plugin",
-        "packages",
-        "inno-setup"
-      ],
-      "complexity": "moderate"
-    },
-    {
-      "id": "config:.github/dependabot.yml",
-      "type": "config",
-      "name": "dependabot.yml",
-      "filePath": ".github/dependabot.yml",
-      "summary": "Dependabot configuration for automated dependency updates across the repository.",
-      "tags": [
-        "configuration",
-        "dependency-management",
-        "automation"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "document:.github/pull_request_template.md",
-      "type": "document",
-      "name": "pull_request_template.md",
-      "filePath": ".github/pull_request_template.md",
-      "summary": "GitHub pull request template with sections for what changed, how to try it, and a checklist.",
-      "tags": [
-        "documentation",
-        "conventions",
-        "development"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "document:docs/winget.md",
-      "type": "document",
-      "name": "winget.md",
-      "filePath": "docs/winget.md",
-      "summary": "Documentation for Windows Package Manager (winget) submissions: initial package submission process and automated later releases.",
-      "tags": [
-        "documentation",
-        "winget",
+        "packaging",
+        "shell",
         "windows"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:plugins/trial/Cargo.toml",
-      "type": "config",
-      "name": "Cargo.toml",
-      "filePath": "plugins/trial/Cargo.toml",
-      "summary": "Rust workspace configuration for the trial plugin, defining workspace.package metadata, shared dependencies, and release profile.",
-      "tags": [
-        "configuration",
-        "rust",
-        "workspace",
-        "plugin"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "file:plugins/trial/build-oxp.sh",
-      "type": "file",
-      "name": "build-oxp.sh",
-      "filePath": "plugins/trial/build-oxp.sh",
-      "summary": "Builds the .oxp plugin package for the trial plugin.",
-      "tags": [
-        "script",
-        "build",
-        "plugin",
-        "oxp"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:plugins/trial/first/Cargo.toml",
-      "type": "config",
-      "name": "Cargo.toml",
-      "filePath": "plugins/trial/first/Cargo.toml",
-      "summary": "First trial plugin crate: defines package metadata, lib target, features, and dependencies.",
-      "tags": [
-        "configuration",
-        "rust",
-        "plugin"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:plugins/trial/first/manifest.json",
-      "type": "config",
-      "name": "manifest.json",
-      "filePath": "plugins/trial/first/manifest.json",
-      "summary": "Plugin manifest for the first trial plugin defining interface, id, name, version, description, authors, license, homepage, and effects.",
-      "tags": [
-        "configuration",
-        "plugin",
-        "manifest"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "file:plugins/trial/first/src/lib.rs",
-      "type": "file",
-      "name": "lib.rs",
-      "filePath": "plugins/trial/first/src/lib.rs",
-      "summary": "First trial plugin implementation: Trial class with start, effect, and prepare methods; Pass struct with process method; exports Trial.",
-      "tags": [
-        "code",
-        "plugin",
-        "trial",
-        "oxiguitar-plugin"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:plugins/trial/second/Cargo.toml",
-      "type": "config",
-      "name": "Cargo.toml",
-      "filePath": "plugins/trial/second/Cargo.toml",
-      "summary": "Second trial plugin crate: defines package metadata, lib target, features, and dependencies.",
-      "tags": [
-        "configuration",
-        "rust",
-        "plugin"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "config:plugins/trial/second/manifest.json",
-      "type": "config",
-      "name": "manifest.json",
-      "filePath": "plugins/trial/second/manifest.json",
-      "summary": "Plugin manifest for the second trial plugin defining interface, id, name, version, description, authors, license, homepage, and effects.",
-      "tags": [
-        "configuration",
-        "plugin",
-        "manifest"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "file:plugins/trial/second/src/lib.rs",
-      "type": "file",
-      "name": "lib.rs",
-      "filePath": "plugins/trial/second/src/lib.rs",
-      "summary": "Second trial plugin implementation: Trial class with start, effect, and prepare methods; Pass struct with process method; exports Trial.",
-      "tags": [
-        "code",
-        "plugin",
-        "trial",
-        "oxiguitar-plugin"
-      ],
-      "complexity": "simple"
-    },
-    {
-      "id": "file:scripts/plugin-package/windows.iss",
-      "type": "file",
-      "name": "windows.iss",
-      "filePath": "scripts/plugin-package/windows.iss",
-      "summary": "Inno Setup script for building Windows installers for OxiGuitar plugins.",
-      "tags": [
-        "script",
-        "windows",
-        "inno-setup",
-        "installer"
-      ],
-      "complexity": "moderate"
+      ]
     },
     {
       "id": "file:scripts/release/bump.sh",
       "type": "file",
       "name": "bump.sh",
       "filePath": "scripts/release/bump.sh",
-      "summary": "Version bumping script for repositories: finds version strings in Cargo.toml, manifests, and Cargo.lock; moves CHANGELOG [Unreleased] section under the new version.",
+      "summary": "Prepares the release of a repository that has no scripts/release/bump.sh of its own: run by the Release workflow in the repository's checkout, never by hand. Every place that names the version takes the new one (the root Cargo.toml or a VERSION file, the other Cargo.tomls at the same version, every manifest*.json's top-level version, the repository's own crates in every Cargo.lock, VERSION), and the CHANGELOG's [Unreleased] section becomes the release's. Nothing is committed.",
+      "complexity": "complex",
       "tags": [
-        "script",
         "release",
-        "versioning",
-        "changelog"
-      ],
-      "complexity": "moderate"
+        "shell",
+        "versioning"
+      ]
     },
     {
       "id": "file:scripts/release/test-bump.sh",
       "type": "file",
       "name": "test-bump.sh",
       "filePath": "scripts/release/test-bump.sh",
-      "summary": "Tests the version bump process without making actual changes: fail, repo, and commit helper functions.",
+      "summary": "Tries scripts/release/bump.sh on made-up repositories shaped like the real ones — a Cargo.toml workspace, a VERSION file, manifests and locks — checking every version lands at the new one and the CHANGELOG's [Unreleased] becomes the release's, and its refusals. Run by ci.yml.",
+      "complexity": "moderate",
       "tags": [
-        "script",
         "testing",
+        "shell",
+        "release"
+      ]
+    },
+    {
+      "id": "file:scripts/release/wait-for-ci.sh",
+      "type": "file",
+      "name": "wait-for-ci.sh",
+      "filePath": "scripts/release/wait-for-ci.sh",
+      "summary": "Waits for a repository's CI to go green after a push: watches the run of the pushed commit with gh, tells a green CI from a red one that passes when its failed jobs run again and one that stays red, and exits with the verdict the Release workflow acts on. Run by release.yml.",
+      "complexity": "moderate",
+      "tags": [
         "release",
-        "versioning"
+        "shell",
+        "ci"
+      ]
+    },
+    {
+      "id": "config:tests/suite.json",
+      "type": "config",
+      "name": "suite.json",
+      "filePath": "tests/suite.json",
+      "summary": "This repository's test suite, read by scripts/test-all.py: each stage names what it runs (shellcheck, the release bump, the release checks, the package site, the install from the site, the winget manifests, the trial plugins), the operating systems it applies to, the tools it needs and what it checks. The manual's Features page is generated from it.",
+      "complexity": "moderate",
+      "tags": [
+        "configuration",
+        "testing",
+        "test-suite"
+      ]
+    },
+    {
+      "id": "file:tests/test-apt-install.sh",
+      "type": "file",
+      "name": "test-apt-install.sh",
+      "filePath": "tests/test-apt-install.sh",
+      "summary": "Tries scripts/apt-install.sh against a stand-in apt-get that downloads into a folder at the pace a test asks for: a slow download that must be let finish, one that stalls and must fail the job, mirror rotation. Run by ci.yml.",
+      "complexity": "moderate",
+      "tags": [
+        "testing",
+        "shell",
+        "apt"
+      ]
+    },
+    {
+      "id": "file:tests/test-release-checks.sh",
+      "type": "file",
+      "name": "test-release-checks.sh",
+      "filePath": "tests/test-release-checks.sh",
+      "summary": "The checks a plugin release meets before it goes out, on made-up files: every file there and summed, each plugin file's installed name (check-assets.sh, specs.sh), no newer glibc than allowed (check-glibc.sh). Needs no network. Run by ci.yml.",
+      "complexity": "moderate",
+      "tags": [
+        "testing",
+        "shell",
+        "release"
+      ]
+    },
+    {
+      "id": "file:tests/test-site.sh",
+      "type": "file",
+      "name": "test-site.sh",
+      "filePath": "tests/test-site.sh",
+      "summary": "On Linux, makes the test packages (scripts/make-test-packages.sh), signs and builds them into an apt, dnf and Flatpak site with a throwaway key (scripts/build-site.sh), checks the Flatpak repository, and with --install installs the site into Debian and Fedora containers (scripts/test-install.sh, needs Docker). test-all.py runs it as two stages.",
+      "complexity": "complex",
+      "tags": [
+        "testing",
+        "shell",
+        "site",
+        "docker"
+      ]
+    },
+    {
+      "id": "file:tests/test-wait-for-ci.sh",
+      "type": "file",
+      "name": "test-wait-for-ci.sh",
+      "filePath": "tests/test-wait-for-ci.sh",
+      "summary": "Tries scripts/release/wait-for-ci.sh against stand-ins for gh and curl that answer from a script of check results: a green CI, a red one that passes when its failed jobs run again, a red one that stays red, and no runs at all. Run by ci.yml.",
+      "complexity": "moderate",
+      "tags": [
+        "testing",
+        "shell",
+        "ci"
+      ]
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "type": "config",
+      "name": "dependabot.yml",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Weekly version updates for the Rust crates and the workflows' actions, as pull requests into develop. The only Rust crates are the trial plugins the plugin-release workflow is tried on (plugins/trial); the repository's root has no Cargo.toml.",
+      "complexity": "simple",
+      "tags": [
+        "configuration",
+        "dependabot",
+        "ci"
+      ]
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "type": "document",
+      "name": "pull_request_template.md",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed, how to try it, and the checklist — tests added or updated, docs and CHANGELOG.md and ROADMAP.md updated where relevant, CREDITS.md for anything ported or newly depended on, no test-corpus files, no network use outside user-started downloads.",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "pull-request",
+        "template"
+      ]
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "type": "config",
+      "name": "book.toml",
+      "filePath": "docs/manual/book.toml",
+      "summary": "mdBook's configuration for the packages manual: the title, authors and src, and the HTML output (light theme with a navy dark one, search, the repository and edit links). Built with mdbook build docs/manual; docs.yml builds it on pull requests and site.yml publishes it.",
+      "complexity": "simple",
+      "tags": [
+        "configuration",
+        "mdbook",
+        "documentation"
+      ]
+    },
+    {
+      "id": "document:docs/winget.md",
+      "type": "document",
+      "name": "winget.md",
+      "filePath": "docs/winget.md",
+      "summary": "How the winget (Windows Package Manager) packages are made and kept: each plugin with a Windows installer has a mateusrdp.OxiGuitar.<Name> package; the first submission to microsoft/winget-pkgs is by hand, from the manifests scripts/make-winget-manifests.sh writes from the published release, and later releases are updated by wingetcreate with the WINGET_TOKEN secret in the plugin repository.",
+      "complexity": "simple",
+      "tags": [
+        "documentation",
+        "windows",
+        "winget"
+      ]
+    },
+    {
+      "id": "config:plugins/trial/Cargo.toml",
+      "type": "config",
+      "name": "Cargo.toml",
+      "filePath": "plugins/trial/Cargo.toml",
+      "summary": "The workspace of the two trial plugins: a repository with several plugins, as oxiguitar-guitarpro is, for trying plugin-release.yml and the packaging scripts. Members first and second, edition 2024, MSRV 1.99, the SDK from OxiGuitar's repository by tag, publish = false. Never shipped.",
+      "complexity": "simple",
+      "tags": [
+        "configuration",
+        "rust",
+        "cargo",
+        "workspace"
+      ]
+    },
+    {
+      "id": "file:plugins/trial/build-oxp.sh",
+      "type": "file",
+      "name": "build-oxp.sh",
+      "filePath": "plugins/trial/build-oxp.sh",
+      "summary": "Builds the trial plugins into .oxp files the way a plugin repository's build-oxp.sh does, so plugin-release-try.yml can try the release workflow on a real plugin file. tests/suite.json runs it as the trial plugins stage.",
+      "complexity": "simple",
+      "tags": [
+        "build",
+        "shell",
+        "packaging"
+      ]
+    },
+    {
+      "id": "config:plugins/trial/first/Cargo.toml",
+      "type": "config",
+      "name": "Cargo.toml",
+      "filePath": "plugins/trial/first/Cargo.toml",
+      "summary": "The first trial plugin's crate manifest: oxiguitar-trial-first-plugin, version and edition from the workspace, the SDK from the workspace's git dependency, an oxp feature for the cdylib build.",
+      "complexity": "simple",
+      "tags": [
+        "configuration",
+        "rust",
+        "cargo"
+      ]
+    },
+    {
+      "id": "config:plugins/trial/first/manifest.json",
+      "type": "config",
+      "name": "manifest.json",
+      "filePath": "plugins/trial/first/manifest.json",
+      "summary": "The first trial plugin's manifest: id oxiguitar.trial-first on interface 1.4, version 0.1.0, one effect (pass through). What OxiGuitar reads; the plugin's test checks it against the compiled plugin.",
+      "complexity": "simple",
+      "tags": [
+        "configuration",
+        "plugin-manifest"
+      ]
+    },
+    {
+      "id": "file:plugins/trial/first/src/lib.rs",
+      "type": "file",
+      "name": "lib.rs",
+      "filePath": "plugins/trial/first/src/lib.rs",
+      "summary": "The first trial plugin: a plugin that does nothing but load — an effect that passes the sound through (the pass effect, a Pass processor that processes nothing) — exported with export_plugin!. It exists so plugin-release.yml can be tried on a real .oxp file; never shipped. Its test checks the manifest against the plugin.",
+      "complexity": "moderate",
+      "tags": [
+        "rust",
+        "plugin",
+        "entry-point"
+      ]
+    },
+    {
+      "id": "class:plugins/trial/first/src/lib.rs:Trial",
+      "type": "class",
+      "name": "Trial",
+      "filePath": "plugins/trial/first/src/lib.rs",
+      "lineRange": [
+        13,
+        13
       ],
-      "complexity": "moderate"
+      "summary": "The first trial plugin: a unit struct implementing Plugin (start; the pass effect) and Effect (prepare, a Pass processor), exported with export_plugin!. Does nothing but load; exists to try the release workflow.",
+      "complexity": "simple",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "type-definition"
+      ]
+    },
+    {
+      "id": "config:plugins/trial/second/Cargo.toml",
+      "type": "config",
+      "name": "Cargo.toml",
+      "filePath": "plugins/trial/second/Cargo.toml",
+      "summary": "The second trial plugin's crate manifest: oxiguitar-trial-second-plugin, version and edition from the workspace, the SDK from the workspace's git dependency, an oxp feature for the cdylib build.",
+      "complexity": "simple",
+      "tags": [
+        "configuration",
+        "rust",
+        "cargo"
+      ]
+    },
+    {
+      "id": "config:plugins/trial/second/manifest.json",
+      "type": "config",
+      "name": "manifest.json",
+      "filePath": "plugins/trial/second/manifest.json",
+      "summary": "The second trial plugin's manifest: id oxiguitar.trial-second on interface 1.4, version 0.1.0, one effect (pass through). What OxiGuitar reads; the plugin's test checks it against the compiled plugin.",
+      "complexity": "simple",
+      "tags": [
+        "configuration",
+        "plugin-manifest"
+      ]
+    },
+    {
+      "id": "file:plugins/trial/second/src/lib.rs",
+      "type": "file",
+      "name": "lib.rs",
+      "filePath": "plugins/trial/second/src/lib.rs",
+      "summary": "The second trial plugin: a plugin that does nothing but load — an effect that passes the sound through (the pass effect, a Pass processor that processes nothing) — exported with export_plugin!. It exists so plugin-release.yml can be tried on a real .oxp file; never shipped. Its test checks the manifest against the plugin.",
+      "complexity": "moderate",
+      "tags": [
+        "rust",
+        "plugin",
+        "entry-point"
+      ]
+    },
+    {
+      "id": "class:plugins/trial/second/src/lib.rs:Trial",
+      "type": "class",
+      "name": "Trial",
+      "filePath": "plugins/trial/second/src/lib.rs",
+      "lineRange": [
+        13,
+        13
+      ],
+      "summary": "The second trial plugin: a unit struct implementing Plugin (start; the pass effect) and Effect (prepare, a Pass processor), exported with export_plugin!. Does nothing but load; exists to try the release workflow.",
+      "complexity": "simple",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "type-definition"
+      ]
+    },
+    {
+      "id": "file:scripts/plugin-package/windows.iss",
+      "type": "file",
+      "name": "windows.iss",
+      "filePath": "scripts/plugin-package/windows.iss",
+      "summary": "The Inno Setup script of a plugin's Windows installer: per user, no administrator rights. windows.sh copies it, appends the [Files] section of the built plugin files and compiles it with ISCC.",
+      "complexity": "simple",
+      "tags": [
+        "packaging",
+        "windows",
+        "inno-setup"
+      ]
     },
     {
       "id": "file:site-src/index.html",
       "type": "file",
       "name": "index.html",
       "filePath": "site-src/index.html",
-      "summary": "Main page for the GitHub Pages site that hosts the apt/dnf repository installation instructions.",
+      "summary": "The landing page of the package site: what the site is, and the apt, dnf and Flatpak setup commands a user copies, with @URL@ placeholders build-site.sh fills in. Links to the manual.",
+      "complexity": "simple",
       "tags": [
-        "markup",
-        "site",
+        "documentation",
+        "html",
+        "site"
+      ]
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
+      "tags": [
+        "testing",
+        "python",
+        "ci",
+        "corpus"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
         "documentation"
       ],
       "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
     }
   ],
   "edges": [
     {
-      "source": "pipeline:.github/workflows/plugin-release.yml",
-      "target": "pipeline:.github/workflows/plugin-publish.yml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "pipeline:.github/workflows/plugin-publish.yml",
-      "target": "pipeline:.github/workflows/site.yml",
-      "type": "triggers",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
-      "source": "pipeline:.github/workflows/release.yml",
-      "target": "pipeline:.github/workflows/plugin-release.yml",
-      "type": "triggers",
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-release-checks.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/make-test-packages.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/build-site.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/release/test-bump.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-wait-for-ci.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:tests/test-apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/make-winget-manifests.sh",
+      "type": "depends_on",
       "direction": "forward",
       "weight": 0.6
     },
     {
       "source": "pipeline:.github/workflows/site.yml",
-      "target": "pipeline:.github/workflows/ci.yml",
-      "type": "related",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/site.yml",
+      "target": "file:scripts/fetch-packages.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/site.yml",
+      "target": "file:scripts/build-site.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/site.yml",
+      "target": "file:scripts/test-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/site.yml",
+      "target": "file:scripts/test-flatpak.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/site.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/check-glibc.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/specs.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/deb.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/rpm.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/flatpak.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/windows.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/macos-pkg.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release.yml",
+      "target": "file:scripts/plugin-package/check-assets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-publish.yml",
+      "target": "file:scripts/plugin-package/check-assets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
     },
     {
       "source": "pipeline:.github/workflows/plugin-release-try.yml",
       "target": "pipeline:.github/workflows/plugin-release.yml",
-      "type": "related",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release-try.yml",
+      "target": "file:scripts/plugin-package/check-assets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release-try.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release-try.yml",
+      "target": "file:scripts/plugin-package/specs.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release-try.yml",
+      "target": "file:scripts/plugin-package/flatpak.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release-try.yml",
+      "target": "file:scripts/flatpak-repo.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/plugin-release-try.yml",
+      "target": "file:scripts/test-flatpak.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/release/bump.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:scripts/release/wait-for-ci.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "config:repositories.txt",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "config:other-repositories.txt",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:plugins/trial/Cargo.toml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
     },
     {
       "source": "document:CONTRIBUTING.md",
-      "target": "document:README.md",
-      "type": "related",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:CONTRIBUTING.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/winget.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "pipeline:.github/workflows/plugin-publish.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "pipeline:.github/workflows/plugin-release.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "pipeline:.github/workflows/site.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:RELEASING.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:repositories.txt",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/build-site.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/fetch-packages.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/flatpak-repo.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/make-winget-manifests.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/plugin-package/flatpak.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:scripts/test-flatpak.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:RELEASING.md",
+      "target": "pipeline:.github/workflows/release.yml",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:RELEASING.md",
-      "target": "document:README.md",
-      "type": "related",
+      "target": "file:scripts/release/bump.sh",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "document:CLAUDE.md",
-      "target": "document:CONTRIBUTING.md",
-      "type": "related",
+      "source": "document:RELEASING.md",
+      "target": "file:scripts/release/wait-for-ci.sh",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "config:deny.toml",
-      "target": "document:README.md",
-      "type": "related",
+      "source": "document:RELEASING.md",
+      "target": "config:repositories.txt",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:RELEASING.md",
+      "target": "config:other-repositories.txt",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/plugins.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "config:tests/suite.json",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/release/test-bump.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:tests/test-wait-for-ci.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/release/bump.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:tests/test-apt-install.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/apt-install.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:tests/test-release-checks.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:tests/test-site.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:plugins/trial/build-oxp.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "config:plugins/trial/Cargo.toml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "config:clippy.toml",
-      "target": "config:rustfmt.toml",
-      "type": "related",
+      "source": "document:docs/manual/src/testing.md",
+      "target": "config:tests/suite.json",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
-      "source": "config:clippy.toml",
-      "target": "config:deny.toml",
-      "type": "related",
+      "source": "document:docs/manual/src/features.md",
+      "target": "config:tests/suite.json",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/build-site.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-install.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/make-test-packages.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "pipeline:.github/workflows/plugin-release.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/plugin-package/check-assets.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/plugin-package/specs.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/plugin-package/check-glibc.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/make-winget-manifests.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/release/bump.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/release/wait-for-ci.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/apt-install.sh",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "config:repositories.txt",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "pipeline:.github/workflows/plugin-release.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "pipeline:.github/workflows/plugin-publish.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:RELEASING.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:scripts/build-site.sh",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "file:scripts/build-site.sh",
-      "target": "pipeline:.github/workflows/site.yml",
-      "type": "related",
+      "target": "file:scripts/flatpak-repo.sh",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
-      "source": "file:scripts/check-dco.sh",
-      "target": "pipeline:.github/workflows/ci.yml",
-      "type": "related",
+      "source": "file:scripts/build-site.sh",
+      "target": "file:site-src/index.html",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
       "source": "file:scripts/fetch-packages.sh",
-      "target": "file:scripts/make-test-packages.sh",
-      "type": "related",
+      "target": "config:repositories.txt",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
       "source": "file:scripts/make-test-packages.sh",
-      "target": "file:scripts/test-install.sh",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:scripts/make-winget-manifests.sh",
-      "target": "document:docs/winget.md",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:scripts/plugin-package/check-assets.sh",
-      "target": "pipeline:.github/workflows/plugin-release.yml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:scripts/plugin-package/check-glibc.sh",
       "target": "file:scripts/plugin-package/deb.sh",
-      "type": "related",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
-      "source": "file:scripts/plugin-package/deb.sh",
+      "source": "file:scripts/make-test-packages.sh",
       "target": "file:scripts/plugin-package/rpm.sh",
-      "type": "related",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
-      "source": "file:scripts/plugin-package/rpm.sh",
-      "target": "file:scripts/plugin-package/specs.sh",
-      "type": "related",
+      "source": "file:scripts/make-test-packages.sh",
+      "target": "file:scripts/plugin-package/flatpak.sh",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/test-flatpak.sh",
+      "target": "file:scripts/flatpak-repo.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
     },
     {
       "source": "file:scripts/plugin-package/windows.sh",
       "target": "file:scripts/plugin-package/windows.iss",
-      "type": "related",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:scripts/plugin-package/macos-pkg.sh",
-      "target": "pipeline:.github/workflows/plugin-release.yml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "config:.github/dependabot.yml",
-      "target": "pipeline:.github/workflows/ci.yml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "document:.github/pull_request_template.md",
-      "target": "document:CONTRIBUTING.md",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:plugins/trial/first/src/lib.rs",
-      "target": "config:plugins/trial/first/Cargo.toml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:plugins/trial/first/src/lib.rs",
-      "target": "config:plugins/trial/first/manifest.json",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:plugins/trial/second/src/lib.rs",
-      "target": "config:plugins/trial/second/Cargo.toml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:plugins/trial/second/src/lib.rs",
-      "target": "config:plugins/trial/second/manifest.json",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:plugins/trial/first/src/lib.rs",
-      "target": "file:plugins/trial/second/src/lib.rs",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "config:plugins/trial/first/Cargo.toml",
-      "target": "config:plugins/trial/second/Cargo.toml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:plugins/trial/build-oxp.sh",
-      "target": "file:plugins/trial/first/src/lib.rs",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
-    },
-    {
-      "source": "file:scripts/release/bump.sh",
-      "target": "pipeline:.github/workflows/release.yml",
-      "type": "related",
-      "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
       "source": "file:scripts/release/test-bump.sh",
       "target": "file:scripts/release/bump.sh",
-      "type": "related",
+      "type": "depends_on",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
-      "source": "file:site-src/index.html",
-      "target": "pipeline:.github/workflows/site.yml",
-      "type": "related",
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-apt-install.sh",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-release-checks.sh",
+      "target": "file:scripts/plugin-package/check-assets.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-release-checks.sh",
+      "target": "file:scripts/plugin-package/check-glibc.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-release-checks.sh",
+      "target": "file:scripts/plugin-package/specs.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-site.sh",
+      "target": "file:scripts/make-test-packages.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-site.sh",
+      "target": "file:scripts/build-site.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-site.sh",
+      "target": "file:scripts/test-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test-wait-for-ci.sh",
+      "target": "file:scripts/release/wait-for-ci.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:docs/winget.md",
+      "target": "file:scripts/make-winget-manifests.sh",
+      "type": "documents",
       "direction": "forward",
       "weight": 0.5
     },
     {
       "source": "document:docs/winget.md",
       "target": "file:scripts/make-winget-manifests.sh",
-      "type": "related",
+      "type": "references",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 1.0
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:plugins/trial/Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:docs/manual/book.toml",
+      "target": "document:docs/manual/src/SUMMARY.md",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "config:plugins/trial/Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:plugins/trial/Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "config:plugins/trial/Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
     },
     {
       "source": "config:plugins/trial/Cargo.toml",
       "target": "config:plugins/trial/first/Cargo.toml",
-      "type": "related",
+      "type": "configures",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
     },
     {
       "source": "config:plugins/trial/Cargo.toml",
       "target": "config:plugins/trial/second/Cargo.toml",
-      "type": "related",
+      "type": "configures",
       "direction": "forward",
-      "weight": 0.5
+      "weight": 0.6
+    },
+    {
+      "source": "config:plugins/trial/first/Cargo.toml",
+      "target": "file:plugins/trial/first/src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:plugins/trial/second/Cargo.toml",
+      "target": "file:plugins/trial/second/src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:plugins/trial/first/manifest.json",
+      "target": "file:plugins/trial/first/src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:plugins/trial/second/manifest.json",
+      "target": "file:plugins/trial/second/src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:plugins/trial/first/src/lib.rs",
+      "target": "class:plugins/trial/first/src/lib.rs:Trial",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:plugins/trial/first/src/lib.rs",
+      "target": "class:plugins/trial/first/src/lib.rs:Trial",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:plugins/trial/second/src/lib.rs",
+      "target": "class:plugins/trial/second/src/lib.rs:Trial",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:plugins/trial/second/src/lib.rs",
+      "target": "class:plugins/trial/second/src/lib.rs:Trial",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
     }
   ],
   "layers": [
     {
-      "id": "layer:ci-cd",
-      "name": "CI/CD Layer",
-      "description": "GitHub Actions workflows for continuous integration, plugin building and release, repository release management, and site deployment.",
-      "nodeIds": [
-        "pipeline:.github/workflows/ci.yml",
-        "pipeline:.github/workflows/plugin-publish.yml",
-        "pipeline:.github/workflows/plugin-release-try.yml",
-        "pipeline:.github/workflows/plugin-release.yml",
-        "pipeline:.github/workflows/release.yml",
-        "pipeline:.github/workflows/site.yml"
-      ]
-    },
-    {
-      "id": "layer:scripts",
-      "name": "Scripts Layer",
-      "description": "Build, packaging, and release scripts for generating apt/dnf packages, Windows installers, winget manifests, and testing installations.",
-      "nodeIds": [
-        "file:scripts/build-site.sh",
-        "file:scripts/check-dco.sh",
-        "file:scripts/fetch-packages.sh",
-        "file:scripts/make-test-packages.sh",
-        "file:scripts/make-winget-manifests.sh",
-        "file:scripts/test-install.sh",
-        "file:scripts/plugin-package/check-assets.sh",
-        "file:scripts/plugin-package/check-glibc.sh",
-        "file:scripts/plugin-package/deb.sh",
-        "file:scripts/plugin-package/macos-pkg.sh",
-        "file:scripts/plugin-package/rpm.sh",
-        "file:scripts/plugin-package/specs.sh",
-        "file:scripts/plugin-package/windows.sh",
-        "file:scripts/plugin-package/windows.iss",
-        "file:scripts/release/bump.sh",
-        "file:scripts/release/test-bump.sh"
-      ]
-    },
-    {
-      "id": "layer:plugins",
-      "name": "Plugin Layer",
-      "description": "Trial plugin source code (Rust crates) with their Cargo.toml configurations, manifest files, and build scripts.",
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "The two trial plugins — first and second — that exist so the packaging machinery can be tried on a real plugin: a workspace Cargo.toml, each plugin's crate manifest and manifest.json, the pass-through plugin code, and build-oxp.sh, which builds them into .oxp files the way a plugin repository does. Never shipped.",
       "nodeIds": [
         "config:plugins/trial/Cargo.toml",
         "file:plugins/trial/build-oxp.sh",
@@ -900,37 +2558,102 @@
       ]
     },
     {
-      "id": "layer:configuration",
-      "name": "Configuration Layer",
-      "description": "Project configuration files including Rust toolchain settings (clippy, deny, rustfmt), Dependabot, and plugin manifests.",
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "How this repository checks itself: scripts/test-all.py, the one test runner every OxiGuitar repository carries, and tests/suite.json, its description of the stages; the script tests (apt-install, the release checks, the site, the install, wait-for-ci, Flatpak) and the site's install check.",
       "nodeIds": [
-        "config:clippy.toml",
-        "config:deny.toml",
-        "config:rustfmt.toml",
-        "config:.github/dependabot.yml"
+        "file:scripts/test-all.py",
+        "config:tests/suite.json",
+        "file:tests/test-apt-install.sh",
+        "file:tests/test-release-checks.sh",
+        "file:tests/test-site.sh",
+        "file:tests/test-wait-for-ci.sh",
+        "file:scripts/test-flatpak.sh",
+        "file:scripts/test-install.sh"
       ]
     },
     {
-      "id": "layer:documentation",
-      "name": "Documentation Layer",
-      "description": "Project documentation including README, contributing guidelines, release procedures, standing rules, and repository metadata.",
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "The packaging itself: the scripts plugin-release.yml runs for each platform (deb, rpm, Flatpak extension, Windows installer with its Inno Setup script, macOS package), the checks a release must pass (assets, installed names, glibc floor), the made-up test packages, the winget manifests, and the repository lists the release workflow works from. The Rust configuration files (clippy, deny, rustfmt) configure the trial plugins' builds.",
       "nodeIds": [
-        "document:CLAUDE.md",
-        "document:CONTRIBUTING.md",
+        "file:scripts/plugin-package/check-assets.sh",
+        "file:scripts/plugin-package/check-glibc.sh",
+        "file:scripts/plugin-package/deb.sh",
+        "file:scripts/plugin-package/flatpak.sh",
+        "file:scripts/plugin-package/macos-pkg.sh",
+        "file:scripts/plugin-package/rpm.sh",
+        "file:scripts/plugin-package/specs.sh",
+        "file:scripts/plugin-package/windows.sh",
+        "file:scripts/plugin-package/windows.iss",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml",
+        "file:scripts/make-test-packages.sh",
+        "file:scripts/make-winget-manifests.sh",
+        "config:repositories.txt",
+        "config:other-repositories.txt"
+      ]
+    },
+    {
+      "id": "layer:ci-and-releases",
+      "name": "CI and Releases",
+      "description": "The workflows and the release machinery: ci.yml (the checks a pull request must pass, summed up by ci-success), docs.yml, the reusable plugin-release.yml and plugin-publish.yml every plugin repository calls, plugin-release-try.yml, the one-button release.yml and its scripts (bump, wait-for-ci), apt-install.sh (system packages in CI without a bad mirror failing the job), and dependabot.yml.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/plugin-release.yml",
+        "pipeline:.github/workflows/plugin-publish.yml",
+        "pipeline:.github/workflows/plugin-release-try.yml",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/site.yml",
+        "config:.github/dependabot.yml",
+        "file:scripts/apt-install.sh",
+        "file:scripts/release/bump.sh",
+        "file:scripts/release/test-bump.sh",
+        "file:scripts/release/wait-for-ci.sh"
+      ]
+    },
+    {
+      "id": "layer:site-scripts",
+      "name": "Site Scripts",
+      "description": "Building the package site: fetch-packages.sh takes the latest published releases' assets, build-site.sh signs and assembles the apt, dnf and Flatpak repositories and the landing page, flatpak-repo.sh builds the Flatpak repository, and site-src/index.html is the landing page's template.",
+      "nodeIds": [
+        "file:scripts/build-site.sh",
+        "file:scripts/fetch-packages.sh",
+        "file:scripts/flatpak-repo.sh",
+        "file:site-src/index.html"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Documentation",
+      "description": "The repository's own documents: the README (what the repositories are and how to use them), CHANGELOG, CONTRIBUTING, CLAUDE (the rules for AI agents), RELEASING (how a release is made), the pull request template, and docs/winget.md (how the winget packages are made and kept).",
+      "nodeIds": [
         "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CONTRIBUTING.md",
+        "document:CLAUDE.md",
         "document:RELEASING.md",
-        "document:other-repositories.txt",
-        "document:repositories.txt",
         "document:.github/pull_request_template.md",
         "document:docs/winget.md"
       ]
     },
     {
-      "id": "layer:site",
-      "name": "Site Layer",
-      "description": "GitHub Pages site source and winget documentation for the apt/dnf repository installation instructions.",
+      "id": "layer:user-manual",
+      "name": "User Manual",
+      "description": "The packages manual (mdBook, published to GitHub Pages): installing from the repositories, the packages and their manuals, architecture and strategy, requirements, features and their tests, testing, credits — and book.toml, its configuration.",
       "nodeIds": [
-        "file:site-src/index.html"
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/plugins.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/credits.md",
+        "config:docs/manual/book.toml"
       ]
     }
   ],
@@ -938,103 +2661,97 @@
     {
       "order": 1,
       "title": "Project Overview",
-      "description": "This repository serves as the packaging and CI backbone for OxiGuitar, a guitar tablature viewer. It does not contain the application source code itself; instead, it manages the distribution pipeline: building plugin packages, signing apt/dnf repositories, and publishing them to GitHub Pages for end-user installation. README.md provides the entry point with installation instructions and an overview of the project's purpose.",
+      "description": "Start with README.md: oxiguitar-packages serves the apt, dnf and Flatpak repositories OxiGuitar and its plugins are installed from on Linux — a package repository is a website laid out for your package manager, everything signed with one key, so your normal system updates keep OxiGuitar current. There is no program here, only the scripts that build the repositories. repositories.txt lists the projects whose latest published release goes into the apt and dnf repositories; other-repositories.txt lists the ones released but not packaged for Linux (the Windows-only and macOS-only plugins, and the audio library). The manual (docs/manual) explains all of it.",
       "nodeIds": [
         "document:README.md",
-        "document:other-repositories.txt",
-        "document:repositories.txt"
+        "config:repositories.txt",
+        "config:other-repositories.txt"
       ]
     },
     {
       "order": 2,
-      "title": "Contribution Guidelines",
-      "description": "Before diving into the code, understand the project's development conventions. CONTRIBUTING.md defines the branch and pull request workflow along with Developer Certificate of Origin (DCO) sign-off requirements. RELEASING.md covers the GitHub App setup and branch rule configuration needed to trigger automated releases. CLAUDE.md provides standing rules for working with the project's AI assistant, including branch and commit conventions.",
+      "title": "The Trial Plugins",
+      "description": "plugins/trial holds two do-nothing plugins — first and second — each an effect that passes the sound through, exported with export_plugin!. They exist so the packaging machinery (plugin-release.yml, the packaging scripts, the Flatpak repository) can be tried on a real .oxp file before it touches a real plugin; build-oxp.sh builds them the way a plugin repository's script does, and tests/suite.json runs that as the trial plugins stage. Never shipped.",
       "nodeIds": [
-        "document:CONTRIBUTING.md",
-        "document:RELEASING.md",
-        "document:CLAUDE.md",
-        "document:.github/pull_request_template.md"
-      ]
+        "file:plugins/trial/first/src/lib.rs",
+        "file:plugins/trial/second/src/lib.rs",
+        "file:plugins/trial/build-oxp.sh"
+      ],
+      "languageLesson": "Rust plugins as libraries: the SDK's export_plugin! macro generates the cdylib's entry points, and the plugin is never run as a program — OxiGuitar loads the .oxp file and calls the trait methods. The trial plugins implement the smallest possible Plugin (start, one effect) and Processor (process, which does nothing)."
     },
     {
       "order": 3,
-      "title": "CI/CD Workflows",
-      "description": "The project's automation lives in six GitHub Actions workflows that form the CI/CD backbone. ci.yml enforces quality gates (formatting, linting, tests, license checks, and DCO validation) on every merge to develop and main. The plugin-release workflow is the most connected node with 4 incoming edges: it builds .oxp packages across Linux, Windows, and macOS, producing deb, rpm, zip, and Inno Setup installers. plugin-publish.yml triggers repository updates, while site.yml builds and publishes the apt/dnf repository index to GitHub Pages.",
+      "title": "The Shared Packaging Workflows",
+      "description": "The heart of the repository: plugin-release.yml and plugin-publish.yml are reusable workflows every plugin repository calls at @main. plugin-release.yml takes a tag and builds the plugin — build-oxp.sh for the .oxp, then deb.sh, rpm.sh, flatpak.sh, windows.sh (Inno Setup) and macos-pkg.sh for the platforms — checks every asset and the glibc floor, and drafts the release. plugin-publish.yml updates the winget package once it is published. plugin-release-try.yml runs plugin-release.yml against the trial plugins on pull requests that touch the packaging paths, so a change here is exercised before it merges.",
       "nodeIds": [
-        "pipeline:.github/workflows/ci.yml",
         "pipeline:.github/workflows/plugin-release.yml",
         "pipeline:.github/workflows/plugin-publish.yml",
-        "pipeline:.github/workflows/site.yml",
-        "pipeline:.github/workflows/release.yml"
-      ],
-      "languageLesson": "GitHub Actions workflows use 'on' triggers to define when they run, 'jobs' for parallelism, and 'steps' for sequential execution. Matrix builds test across multiple OS and architecture combinations. The repository_dispatch event enables cross-repository workflow triggering, which plugin-publish.yml uses to notify oxiguitar-packages when a new plugin release is ready."
-    },
-    {
-      "order": 4,
-      "title": "Release Pipeline",
-      "description": "The release flow connects multiple workflows and scripts into a coherent pipeline. release.yml triggers plugin-release.yml, which in turn triggers plugin-publish.yml, which ultimately triggers site.yml. The scripts layer provides the supporting tools: fetch-packages.sh downloads release artifacts, the plugin-package/ subdirectory contains platform-specific builders (deb.sh, rpm.sh, windows.sh), and bump.sh handles version bumping across Cargo.toml, manifests, and CHANGELOG files.",
-      "nodeIds": [
-        "file:scripts/fetch-packages.sh",
-        "file:scripts/plugin-package/deb.sh",
-        "file:scripts/plugin-package/rpm.sh",
-        "file:scripts/plugin-package/windows.sh",
-        "file:scripts/release/bump.sh"
-      ]
-    },
-    {
-      "order": 5,
-      "title": "Testing & Quality",
-      "description": "Quality assurance is woven into both the CI pipeline and the manual testing scripts. check-dco.sh validates commit sign-offs, make-test-packages.sh creates local .deb and .rpm packages for verification, test-install.sh confirms packages install correctly on target systems, and test-bump.sh exercises the version bump process safely. The trial plugin-release-try.yml workflow provides a sandbox to test the release pipeline without publishing.",
-      "nodeIds": [
-        "file:scripts/check-dco.sh",
-        "file:scripts/make-test-packages.sh",
-        "file:scripts/test-install.sh",
-        "file:scripts/release/test-bump.sh",
         "pipeline:.github/workflows/plugin-release-try.yml"
       ]
     },
     {
-      "order": 6,
-      "title": "Plugin Source Code",
-      "description": "The trial plugin directory contains two Rust crates that serve as the only real application code in this repository. Each plugin follows a consistent pattern: a Cargo.toml defines the crate metadata and dependencies, a manifest.json declares the plugin interface (id, name, version, effects), and lib.rs implements the Trial class with start, effect, and prepare methods plus a Pass struct with a process method. The build-oxp.sh script packages these crates into .oxp plugin archives.",
+      "order": 4,
+      "title": "What a Release Must Pass",
+      "description": "Before a release goes out, check-assets.sh verifies every expected file is there and in SHA256SUMS with the right sums, specs.sh says what each built file is installed as (FILE.oxp, and an x86-64-v3 build beside it), and check-glibc.sh checks no ELF needs a newer glibc than the packages allow. tests/test-release-checks.sh tries all three on made-up files, with no network — the way everything in this repository is tested.",
       "nodeIds": [
-        "config:plugins/trial/Cargo.toml",
-        "file:plugins/trial/first/src/lib.rs",
-        "file:plugins/trial/second/src/lib.rs",
-        "config:plugins/trial/first/manifest.json",
-        "file:plugins/trial/build-oxp.sh"
-      ],
-      "languageLesson": "Rust plugin crates use the oxiguitar-plugin trait interface, implementing Trial and Pass types that the host application loads dynamically. The workspace Cargo.toml shares package metadata (version, authors, license) across crates via [workspace.package], reducing duplication. cargo-deny (deny.toml) enforces license compliance and bans unsafe dependencies at build time."
+        "file:scripts/plugin-package/check-assets.sh",
+        "file:scripts/plugin-package/specs.sh",
+        "file:scripts/plugin-package/check-glibc.sh",
+        "file:tests/test-release-checks.sh"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "One Button, a Release",
+      "description": "release.yml is the one-button release: from the Actions > Release page it picks any repository in repositories.txt or other-repositories.txt, runs bump.sh to move every version and the CHANGELOG's [Unreleased] section to the new one, waits for CI with wait-for-ci.sh, then merges develop into main and tags — which starts that repository's own Release workflow. It acts through the 'OxiGuitar Release' GitHub App, which carries the branch-rule bypass. RELEASING.md is the walkthrough; test-bump.sh tries bump.sh on made-up repositories.",
+      "nodeIds": [
+        "pipeline:.github/workflows/release.yml",
+        "file:scripts/release/bump.sh",
+        "file:scripts/release/wait-for-ci.sh",
+        "document:RELEASING.md"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "From Release to Site",
+      "description": "When a release is published, the plugin repository sends a plugin-published event and site.yml rebuilds the whole site from scratch: fetch-packages.sh downloads the latest published releases' assets of every listed repository and checks the sums, build-site.sh signs the apt repository (apt-ftparchive) and the dnf repository (createrepo_c), builds the Flatpak repository with flatpak-repo.sh, fills the landing page (site-src/index.html) and assembles everything, test-install.sh and test-flatpak.sh install from the result as a test, and the site is deployed to GitHub Pages. Nothing polls; a plugin appears by publishing.",
+      "nodeIds": [
+        "pipeline:.github/workflows/site.yml",
+        "file:scripts/fetch-packages.sh",
+        "file:scripts/build-site.sh",
+        "file:scripts/flatpak-repo.sh",
+        "file:site-src/index.html"
+      ]
     },
     {
       "order": 7,
-      "title": "Configuration & Site",
-      "description": "The configuration layer defines project-wide standards: clippy.toml and rustfmt.toml enforce Rust code style, deny.toml manages license compliance and dependency security, and dependabot.yml automates dependency updates. The site layer contains the single-page GitHub Pages site (index.html) that hosts the apt/dnf repository installation instructions, built by build-site.sh and deployed by site.yml. The winget.md documentation and make-winget-manifests.sh script handle Windows Package Manager submissions as a separate distribution channel.",
+      "title": "One Command, Every Test",
+      "description": "Every test runs with one command, python3 scripts/test-all.py — the same file in every OxiGuitar repository — on your own machine, and it tells you how to report a failure when something fails. tests/suite.json describes the stages (shellcheck, the release bump, the release checks, the site, the install, the winget manifests, the trial plugins); test-site.sh builds test packages with the repository's own scripts and installs the result into Debian and Fedora containers the way a user would.",
       "nodeIds": [
-        "config:clippy.toml",
-        "config:deny.toml",
-        "config:rustfmt.toml",
-        "config:.github/dependabot.yml",
-        "file:site-src/index.html"
+        "file:scripts/test-all.py",
+        "config:tests/suite.json",
+        "file:tests/test-site.sh",
+        "file:scripts/test-install.sh"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "CI and the Guards",
+      "description": "ci.yml is what a pull request must pass: formatting, lint, the script tests, the Features-page check, the test packages, the site build, installing from it, and the winget manifests — its final job, ci-success, passes only if every other job passed, and branch rules require it before anything merges. The Rust jobs wait for a Cargo.toml, which this repository's root has none of. apt-install.sh keeps CI's package installs from failing on a bad mirror; dependabot.yml keeps the trial plugins' crates and the workflows' actions current.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "file:scripts/apt-install.sh",
+        "config:.github/dependabot.yml"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "The Manual",
+      "description": "The manual (docs/manual, mdBook, published to GitHub Pages by docs.yml on pull requests and site.yml from main) is where a user reads about it all: installing from the repositories, the packages and their manuals, how it works, requirements, features and their tests, testing, credits. features.md maps every feature to the stage of tests/suite.json that checks it — the repository's own contract that each feature comes with its tests.",
+      "nodeIds": [
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/features.md"
       ]
     }
-<<<<<<< HEAD
-  ],
-  "project": {
-    "name": "oxiguitar-packages",
-    "description": "OxiGuitar package distribution (apt, dnf, flatpak)",
-    "languages": [
-      "shell",
-      "python",
-      "yaml",
-      "json",
-      "toml"
-    ],
-    "frameworks": [],
-    "analyzedAt": "2026-11-26T22:00:00.000Z",
-    "analyzedCommit": "3567b1d2048946b5dc0b201ed225a9a90ced33d5"
-  }
-=======
   ]
->>>>>>> origin/develop
 }

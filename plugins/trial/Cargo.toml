@@ -14,7 +14,7 @@ publish = false
 
 [workspace.dependencies]
 # The SDK, from OxiGuitar's repository by tag, as every plugin has it.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.11.0" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.21.3" }
 
 [profile.release]
 strip = "symbols"
