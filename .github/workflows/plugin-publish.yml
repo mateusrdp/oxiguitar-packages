@@ -20,8 +20,7 @@
 #   with the plugin, the tag and the repository, and fetches the files from
 #   the release itself. It needs the secret PACKAGES_TOKEN, a token of
 #   Mateus's that can dispatch to it (contents: write). Without it nothing
-#   is sent and the run says so. (A Homebrew tap used to be told too; it was
-#   dropped on 4 Nov 2026, as Homebrew no longer supports Intel Macs.)
+#   is sent and the run says so.
 # - winget (when winget-id is given): wingetcreate opens a pull request on
 #   microsoft/winget-pkgs with the two installers' addresses and sums. It needs the secret WINGET_TOKEN
 #   (public_repo) and a fork of winget-pkgs; the first submission of each

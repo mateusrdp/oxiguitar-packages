@@ -42,8 +42,8 @@ GPG_KEY_ID="$key" scripts/build-site.sh "$work/packages" "$work/site"
 
 # The test plugin's extension is in the Flatpak repository, signed; with no
 # OxiGuitar bundle there is no .flatpakref.
-ostree --repo="$work/site/flatpak/repo" refs |
-    grep -qx "runtime/io.github.mateusrdp.OxiGuitar.Plugin.test/$(uname -m)/stable" ||
+grep -qx "runtime/io.github.mateusrdp.OxiGuitar.Plugin.test/$(uname -m)/stable" \
+    <<< "$(ostree --repo="$work/site/flatpak/repo" refs)" ||
     fail "the test plugin's Flatpak extension isn't in the repository"
 [[ -s "$work/site/flatpak/repo/summary.sig" ]] || fail "the Flatpak repository's summary isn't signed"
 grep -q '^GPGKey=' "$work/site/flatpak/oxiguitar.flatpakrepo" || fail "oxiguitar.flatpakrepo carries no key"
