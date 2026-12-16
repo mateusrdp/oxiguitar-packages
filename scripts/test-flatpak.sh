@@ -49,7 +49,7 @@ flatpak --user install -y --noninteractive --from "$tmp/$app.flatpakref"
 flatpak --user remotes -d
 flatpak --user remotes --columns=name,url | grep -E "^oxiguitar\s+$local_url" > /dev/null \
     || { echo "::error::the .flatpakref didn't add the remote oxiguitar"; exit 1; }
-flatpak --user remotes --columns=name | grep -qx flathub \
+grep -qx flathub <<< "$(flatpak --user remotes --columns=name)" \
     || { echo "::error::the .flatpakref's RuntimeRepo didn't add Flathub"; exit 1; }
 flatpak --user info "$app"
 
