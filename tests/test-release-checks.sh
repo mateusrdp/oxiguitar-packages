@@ -100,7 +100,7 @@ if ! command -v objdump > /dev/null; then
     exit 0
 fi
 bin="$(command -v ls)"
-if ! objdump -T "$bin" 2> /dev/null | grep -q GLIBC_; then
+if ! grep -q GLIBC_ <<< "$(objdump -T "$bin" 2> /dev/null)"; then
     echo "$bin doesn't use glibc here: check-glibc.sh is not tried"
     exit 0
 fi

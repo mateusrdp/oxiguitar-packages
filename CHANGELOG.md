@@ -18,6 +18,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 - **Plugin files are tar archives** (mateusrdp/oxiguitar#347): `check-glibc.sh` checks the library inside a plugin file (its second member, `plugin.so`) and names the plugin file; a bare library, the format before, is still checked as it is, so releases of either kind pass. The trial plugins' `build-oxp.sh` packs archives as a plugin repository now does: `manifest.json` first, the library second, with the system's `tar`.
 - `scripts/test-all.py` 1.1.0, as in every repository: a plugin repository's plugins are packed as archives when the core it tests against reads them.
+- **The trial plugins** (`plugins/trial`, for trying the plugin release workflow) build on OxiGuitar's SDK v0.29.3 and ask for interface 3.3, instead of v0.21.3 and interface 1.4.
 
 ### Added
 
@@ -27,6 +28,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 - **oxiguitar-plugin-manager** is in `repositories.txt`, so its releases go into the apt, dnf and Flatpak repositories and the Release button can release it. No package recommends or suggests it, and the packages manual doesn't list it (mateusrdp/oxiguitar#344). Until its first release, the Site workflow skips it.
 
+### Removed
+
+- The last mentions of Homebrew, in plugin-publish.yml's comment and the manual.
+
 ### Fixed
 
 - **The trial plugins' `--locked` build works again** (15 Dec 2026): Dependabot's #50 (23 Nov 2026) moved `plugins/trial/Cargo.lock` to oxiguitar-plugin v0.21.3 but left `plugins/trial/Cargo.toml` asking for v0.11.0, so `build-oxp.sh` and the plugins' tests stopped with "cannot update the lock file". No CI job caught it: the Rust jobs wait for a root `Cargo.toml`, and this repository has none. The manifest now asks for v0.21.3, the tag the lock already pins; `scripts/test-all.py`'s trial-plugin stages are the check.
@@ -35,6 +40,7 @@ follows [Semantic Versioning](https://semver.org/).
 - **A slow or stalled Ubuntu mirror no longer fails a job** (24 Nov 2026: the v0.21.8 packages' AppImage job failed three times on a 185 kB/s mirror although each try had downloaded more). CI, the Site workflow, the plugin release workflow and its trial install packages with `scripts/apt-install.sh` (the same file as OxiGuitar's). It watches the bytes in apt's download folders and stops apt only when they have not grown for 2 minutes (`APT_STALL_SECONDS`), then tries again on the next mirror, up to 5 times (`APT_TRIES`); while they grow, it lets apt finish however long that takes. It keeps what it downloaded and never stops dpkg half way. Its steps' timeouts are 60 minutes, as a last resort. Tested by `tests/test-apt-install.sh`.
 
 - **Running Release again after a stopped run failed when anything had been merged into develop since** (oxiguitar-alsa 0.1.2, 23 Nov 2026: three Dependabot merges after `Release 0.1.2`, so the workflow tried to bump the same version again and `bump.sh` refused). It now finds the release commit anywhere since the latest tag, waits for that commit's CI and merges and tags exactly it.
+- Four checks piped into `grep -q` under `pipefail` (test-bump.sh, test-flatpak.sh, test-release-checks.sh, test-site.sh), so they could fail when grep stopped reading early; each now reads a here-string. ShellCheck is clean at info level.
 
 ### Security
 

@@ -73,7 +73,7 @@ grep -q '"oxiguitar.midi", "version": "0.1.0"' manifest.json || fail "single: th
 grep -q '^  "version": "0.2.0",' manifest-x86-64-v3.json || fail "single: the second manifest"
 grep -q '^      "version": "0.1.0"' manifest-x86-64-v3.json || fail "single: the second manifest's needs entry changed"
 [[ "$(grep -c 'version = "0.2.0"' Cargo.lock)" == 1 ]] || fail "single: Cargo.lock's own crate"
-grep -A1 'name = "serde"' Cargo.lock | grep -q '0.1.0' || fail "single: a crate from crates.io changed"
+grep -q '0.1.0' <<< "$(grep -A1 'name = "serde"' Cargo.lock)" || fail "single: a crate from crates.io changed"
 python3 - <<'P' || fail "single: CHANGELOG.md"
 import pathlib
 t = pathlib.Path("CHANGELOG.md").read_text()
