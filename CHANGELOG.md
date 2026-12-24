@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Made for v1.0**: OxiGuitar and every plugin are released at 1.0.0 as stable releases, and the trial plugins build on the v1.0.0 SDK.
+
 ### Added
 
 - **oxiguitar-powertab** in `repositories.txt` (OxiGuitar #384): the Power Tab plugin, which reads and writes Power Tab Editor's `.ptb` files, can be released with the Release button, its packages joining apt, dnf and the Flatpak repository once its first release is published and this line has reached `main`. The manual's plugin list, the README and the site name it.
