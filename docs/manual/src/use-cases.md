@@ -50,10 +50,10 @@ The sandbox doesn't see your system's sound sets either, so the Flatpak plays no
 
 ## macOS, Homebrew
 
-The casks are in [a tap of their own](https://github.com/mateusrdp/oxiguitar-homebrew), not in this repository:
+The casks are in [a tap of their own](https://github.com/mateusrdp/homebrew-oxiguitar), not in this repository:
 
 ```sh
-brew tap mateusrdp/oxiguitar https://github.com/mateusrdp/oxiguitar-homebrew
+brew tap mateusrdp/oxiguitar
 brew trust mateusrdp/oxiguitar
 brew install --cask oxiguitar
 ```
