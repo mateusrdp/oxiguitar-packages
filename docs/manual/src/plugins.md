@@ -25,4 +25,6 @@ Each project has its own manual, and each manual covers only that project. The p
 | [AI assistant plugin](https://mateusrdp.github.io/oxiguitar-ai/) | `oxiguitar-ai` | `ai` | A chat with a language model that reads and writes the score. |
 | [Better sounds](https://mateusrdp.github.io/oxiguitar-bettersounds-soundfonts/) | `oxiguitar-bettersounds-soundfonts` | none | Downloads free recommended sound sets. |
 
-Two plugins are not in these repositories because they exist only for one system. The [WASAPI output](https://mateusrdp.github.io/oxiguitar-wasapi/) is for Windows and the [Core Audio output](https://mateusrdp.github.io/oxiguitar-coreaudio/) is for macOS. Their installers are on their releases pages.
+Two plugins are not in these repositories because they exist only for one system. The [WASAPI output](https://mateusrdp.github.io/oxiguitar-wasapi/) is for Windows and the [Core Audio output](https://mateusrdp.github.io/oxiguitar-coreaudio/) is for macOS. Their installers are on their releases pages, and the Core Audio output comes with OxiGuitar from Homebrew.
+
+The Homebrew casks have the same names as the packages ([macOS, Homebrew](use-cases.md#macos-homebrew)).

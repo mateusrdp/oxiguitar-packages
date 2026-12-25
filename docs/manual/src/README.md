@@ -4,7 +4,7 @@ This is where OxiGuitar and its plugins are installed from on Linux. It serves t
 
 There is no program here, only the scripts that build the repositories. They take the packages from each project's latest published release, check them against the release's checksums, sign them with one key and publish them. Nothing is stored in this repository.
 
-Windows and macOS have no package repository. Their installers are on each project's releases page, and the plugins' manuals say which file to take.
+On macOS, OxiGuitar and its plugins install with Homebrew, from [a tap of their own](use-cases.md#macos-homebrew), or with the installers on each project's releases page. Windows has only the installers, and the plugins' manuals say which file to take.
 
 ## Package repositories, in plain words
 
@@ -14,5 +14,5 @@ On Linux, programs are usually installed by a **package manager**: `apt` on Debi
 
 **Flatpak** is a different way to install programs, the same on every Linux distribution. A Flatpak app brings its own libraries (a *runtime*, shared between apps) and runs in a *sandbox* that only sees the folders it is allowed to. OxiGuitar's plugins are Flatpak *extensions* of the app, installed next to it. Flathub is the best-known Flatpak repository; OxiGuitar has its own instead, and takes only the runtime from Flathub.
 
-Windows and macOS have no package repository here: their installers are on each project's releases page, and each plugin's manual says which file to take.
+For macOS there is a Homebrew [tap](use-cases.md#macos-homebrew), in its own repository. For Windows, the installers are on each project's releases page, and each plugin's manual says which file to take.
 

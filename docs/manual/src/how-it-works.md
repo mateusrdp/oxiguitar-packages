@@ -2,7 +2,7 @@
 
 The site is built from scratch each time. Nothing from an earlier build is read.
 
-1. A plugin's own publish workflow runs when its maintainer publishes a release. It checks that the release holds every file and checksum, then sends a `plugin-published` event to this repository.
+1. A plugin's own publish workflow runs when its maintainer publishes a release. It checks that the release holds every file and checksum, then sends a `plugin-published` event to this repository and to the [Homebrew tap](https://github.com/mateusrdp/oxiguitar-homebrew), which updates its casks.
 2. The Site workflow starts. It downloads the `.deb`, `.rpm` and `.flatpak` files of the latest published release of every repository listed in `repositories.txt`, and checks each against the release's `SHA256SUMS`. A draft release is never taken.
 3. It builds the apt repository with `apt-ftparchive`, the dnf repository with `createrepo_c`, and one OSTree repository for Flatpak, and signs all three with the same key.
 4. It installs from the result as a test: a package with apt, and the app and every plugin from the Flatpak repository, opening a sample score in the sandbox.
@@ -14,7 +14,7 @@ Every pull request builds a site from made-up packages with a throwaway key and 
 
 ## Packaging for plugins
 
-The plugins' release workflows call two reusable workflows from here, so a change to packaging never waits for an OxiGuitar release. `plugin-release.yml` builds a plugin for every system and makes the zips, the `.deb`, `.rpm`, Flatpak extension, Windows installer, macOS `.pkg` and checksums. `plugin-publish.yml` runs when the release is published and tells this site.
+The plugins' release workflows call two reusable workflows from here, so a change to packaging never waits for an OxiGuitar release. `plugin-release.yml` builds a plugin for every system and makes the zips, the `.deb`, `.rpm`, Flatpak extension, Windows installer, macOS `.pkg` and checksums. `plugin-publish.yml` runs when the release is published and tells this site and the Homebrew tap.
 
 ## Releasing
 
@@ -22,7 +22,7 @@ The maintainer makes a release with one button, Actions, Release, Run workflow, 
 
 ## Current limitations
 
-- **Linux only.** There is no winget (Windows) package yet, though the manifests are ready to go once a token for it exists. Windows and macOS users download installers from each release.
+- **Linux only.** There is no winget (Windows) package yet, though the manifests are ready to go once a token for it exists. Windows users download installers from each release. macOS has the [Homebrew tap](use-cases.md#macos-homebrew), in a repository of its own.
 - **Not on Flathub.** OxiGuitar's Flatpaks come from our own repository, so they don't show up in a software centre until you add it.
 - **Recent systems for `.deb` and `.rpm`.** They need glibc 2.39 or newer (Debian 13, Ubuntu 24.04, Fedora 40 and later). Older systems use the Flatpak or the AppImage.
 - **One signing key for everything.** If it ever had to change, every user would need to fetch the new one.

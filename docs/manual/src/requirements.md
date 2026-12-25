@@ -11,7 +11,7 @@ For the people using the repositories:
 For the people running the site:
 
 - The secrets `APT_SIGNING_KEY` and `APT_SIGNING_PASSPHRASE`, which hold the signing key.
-- A token, `PACKAGES_TOKEN`, in each plugin's repository, so its publish workflow can send the event.
+- A token, `PACKAGES_TOKEN`, in each plugin's repository, so its publish workflow can send the event. It must be able to write to this repository and to oxiguitar-homebrew.
 - GitHub Pages, deployed from GitHub Actions, with `main` allowed to deploy.
 
 ## Assumptions
