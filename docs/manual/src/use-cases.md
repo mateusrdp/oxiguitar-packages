@@ -48,6 +48,18 @@ The Flatpak runs in a sandbox. It opens and saves the files you choose in its fi
 
 The sandbox doesn't see your system's sound sets either, so the Flatpak plays nothing until it has one. The sound set installer fills the Flatpak's folder when the Flatpak is installed.
 
+## macOS, Homebrew
+
+The casks are in [a tap of their own](https://github.com/mateusrdp/oxiguitar-homebrew), not in this repository:
+
+```sh
+brew tap mateusrdp/oxiguitar https://github.com/mateusrdp/oxiguitar-homebrew
+brew trust mateusrdp/oxiguitar
+brew install --cask oxiguitar
+```
+
+`oxiguitar` brings the Guitar Pro, MIDI and Core Audio plugins. Add any other by name, for example `brew install --cask oxiguitar-nam`. `brew upgrade` keeps everything current. Homebrew no longer supports Intel Macs, so on one of those use the installers from the releases pages.
+
 ## Sound sets
 
 `oxiguitar-midi` suggests the package `oxiguitar-bettersounds-soundfonts`, which downloads a free recommended collection of sound sets, about 1.2 GB. On Debian and Ubuntu it asks first, and yes is the default. On Fedora it just does. If you say no, or a download fails, `sudo oxiguitar-install-sounds --system` chooses and downloads them later. OxiGuitar itself never downloads anything.

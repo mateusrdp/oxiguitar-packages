@@ -6,6 +6,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Publishing a plugin release tells the Homebrew tap again** (mateusrdp/oxiguitar-homebrew): `plugin-publish.yml` sends it the same `plugin-published` event as this repository, and the tap opens a pull request that updates its casks. The manual says how to install with `brew` on macOS.
+
 ### Changed
 
 - **Made for v1.0**: OxiGuitar and every plugin are released at 1.0.0 as stable releases, and the trial plugins build on the v1.0.0 SDK.
