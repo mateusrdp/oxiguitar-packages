@@ -47,6 +47,8 @@ Each plugin is a Flatpak extension of the app, `io.github.mateusrdp.OxiGuitar.Pl
 
 Plugins are the packages `oxiguitar-guitarpro`, `oxiguitar-midi`, `oxiguitar-nam`, and so on. The Windows-only (WASAPI) and macOS-only (CoreAudio) audio plugins are not in these repositories.
 
+macOS has a Homebrew tap, in a repository of its own: [oxiguitar-homebrew](https://github.com/mateusrdp/oxiguitar-homebrew).
+
 ## Releasing
 
 One button on GitHub, then publish the draft: see [RELEASING.md](RELEASING.md).
@@ -65,7 +67,7 @@ a change to the packaging never waits for an OxiGuitar release:
   and macOS, and on a `v*` tag makes a draft release.
 - [`plugin-publish.yml`](.github/workflows/plugin-publish.yml) runs when that
   draft is published: it checks the release holds every file and tells this
-  repository (apt, dnf, Flatpak).
+  repository (apt, dnf, Flatpak) and the Homebrew tap.
 
 A plugin repository calls them `@main`:
 

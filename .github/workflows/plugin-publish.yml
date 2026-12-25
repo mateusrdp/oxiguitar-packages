@@ -13,7 +13,8 @@
 #
 # Publishing the draft that plugin-release.yml made (Mateus does) is the one
 # act that updates what people install from: this workflow first checks the
-# release holds every file and sum, then tells the package repositories.
+# release holds every file and sum, then tells the package repositories and
+# the Homebrew tap.
 #
 # - mateusrdp/oxiguitar-packages (the apt and dnf repositories, and the
 #   Flatpak extensions) gets a repository_dispatch event `plugin-published`
@@ -21,6 +22,9 @@
 #   the release itself. It needs the secret PACKAGES_TOKEN, a token of
 #   Mateus's that can dispatch to it (contents: write). Without it nothing
 #   is sent and the run says so.
+# - mateusrdp/oxiguitar-homebrew (the Homebrew tap) gets the same event and
+#   opens a pull request that updates its casks. PACKAGES_TOKEN must be able
+#   to dispatch to it too.
 # - winget (when winget-id is given): wingetcreate opens a pull request on
 #   microsoft/winget-pkgs with the two installers' addresses and sums. It needs the secret WINGET_TOKEN
 #   (public_repo) and a fork of winget-pkgs; the first submission of each
@@ -52,6 +56,9 @@ on:
       packages-repository:
         type: string
         default: mateusrdp/oxiguitar-packages
+      homebrew-repository:
+        type: string
+        default: mateusrdp/oxiguitar-homebrew
       winget-id:
         description: "The winget package id, such as mateusrdp.OxiGuitar.MIDI; empty skips winget"
         type: string
@@ -87,17 +94,17 @@ jobs:
         env:
           PLUGIN_SYSTEMS: ${{ inputs.systems }}
         run: tools/scripts/plugin-package/check-assets.sh '${{ inputs.name }}' "${TAG#v}" release
-      - name: Tell the package repositories
+      - name: Tell the package repositories and the Homebrew tap
         env:
           PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
         run: |
           if [[ -z "$PACKAGES_TOKEN" ]]; then
-            echo "::notice::PACKAGES_TOKEN isn't set: the package repositories were not told about $TAG."
+            echo "::notice::PACKAGES_TOKEN isn't set: the package repositories and the Homebrew tap were not told about $TAG."
             exit 0
           fi
           payload="$(jq -nc --arg plugin '${{ inputs.name }}' --arg tag "$TAG" --arg repo "$GITHUB_REPOSITORY" \
             '{event_type: "plugin-published", client_payload: {plugin: $plugin, tag: $tag, repository: $repo}}')"
-          for target in '${{ inputs.packages-repository }}'; do
+          for target in '${{ inputs.packages-repository }}' '${{ inputs.homebrew-repository }}'; do
             GH_TOKEN="$PACKAGES_TOKEN" gh api "repos/$target/dispatches" --method POST --input - <<< "$payload"
             echo "Told $target."
           done
