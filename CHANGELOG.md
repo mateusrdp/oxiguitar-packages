@@ -11,6 +11,10 @@ follows [Semantic Versioning](https://semver.org/).
 - **Publishing a plugin release tells the Homebrew tap again** (mateusrdp/homebrew-oxiguitar): `plugin-publish.yml` sends it the same `plugin-published` event as this repository, and the tap opens a pull request that updates its casks. The manual says how to install with `brew` on macOS.
 - **The Release button releases OxiGuitar for Android** (mateusrdp/oxiguitar-mobile), whose own Release workflow builds and signs the APK.
 
+### Fixed
+
+- **`ci-success` no longer passes when a job never ran** (GitHub calls a job that got no runner `abandoned`). A release that waits for it now runs such a job again instead of going on untested.
+
 ### Changed
 
 - **Made for v1.0**: OxiGuitar and every plugin are released at 1.0.0 as stable releases, and the trial plugins build on the v1.0.0 SDK.
