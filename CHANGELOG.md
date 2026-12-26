@@ -8,7 +8,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Publishing a plugin release tells the Homebrew tap again** (mateusrdp/oxiguitar-homebrew): `plugin-publish.yml` sends it the same `plugin-published` event as this repository, and the tap opens a pull request that updates its casks. The manual says how to install with `brew` on macOS.
+- **Publishing a plugin release tells the Homebrew tap again** (mateusrdp/homebrew-oxiguitar): `plugin-publish.yml` sends it the same `plugin-published` event as this repository, and the tap opens a pull request that updates its casks. The manual says how to install with `brew` on macOS.
+- **The Release button releases OxiGuitar for Android** (mateusrdp/oxiguitar-mobile), whose own Release workflow builds and signs the APK.
 
 ### Changed
 

@@ -47,7 +47,7 @@ Each plugin is a Flatpak extension of the app, `io.github.mateusrdp.OxiGuitar.Pl
 
 Plugins are the packages `oxiguitar-guitarpro`, `oxiguitar-midi`, `oxiguitar-nam`, and so on. The Windows-only (WASAPI) and macOS-only (CoreAudio) audio plugins are not in these repositories.
 
-macOS has a Homebrew tap, in a repository of its own: [oxiguitar-homebrew](https://github.com/mateusrdp/oxiguitar-homebrew).
+macOS has a Homebrew tap, in a repository of its own: [homebrew-oxiguitar](https://github.com/mateusrdp/homebrew-oxiguitar).
 
 ## Releasing
 

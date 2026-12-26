@@ -22,7 +22,7 @@
 #   the release itself. It needs the secret PACKAGES_TOKEN, a token of
 #   Mateus's that can dispatch to it (contents: write). Without it nothing
 #   is sent and the run says so.
-# - mateusrdp/oxiguitar-homebrew (the Homebrew tap) gets the same event and
+# - mateusrdp/homebrew-oxiguitar (the Homebrew tap) gets the same event and
 #   opens a pull request that updates its casks. PACKAGES_TOKEN must be able
 #   to dispatch to it too.
 # - winget (when winget-id is given): wingetcreate opens a pull request on
@@ -58,7 +58,7 @@ on:
         default: mateusrdp/oxiguitar-packages
       homebrew-repository:
         type: string
-        default: mateusrdp/oxiguitar-homebrew
+        default: mateusrdp/homebrew-oxiguitar
       winget-id:
         description: "The winget package id, such as mateusrdp.OxiGuitar.MIDI; empty skips winget"
         type: string

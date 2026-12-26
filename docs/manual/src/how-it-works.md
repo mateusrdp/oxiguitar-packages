@@ -2,7 +2,7 @@
 
 The site is built from scratch each time. Nothing from an earlier build is read.
 
-1. A plugin's own publish workflow runs when its maintainer publishes a release. It checks that the release holds every file and checksum, then sends a `plugin-published` event to this repository and to the [Homebrew tap](https://github.com/mateusrdp/oxiguitar-homebrew), which updates its casks.
+1. A plugin's own publish workflow runs when its maintainer publishes a release. It checks that the release holds every file and checksum, then sends a `plugin-published` event to this repository and to the [Homebrew tap](https://github.com/mateusrdp/homebrew-oxiguitar), which updates its casks.
 2. The Site workflow starts. It downloads the `.deb`, `.rpm` and `.flatpak` files of the latest published release of every repository listed in `repositories.txt`, and checks each against the release's `SHA256SUMS`. A draft release is never taken.
 3. It builds the apt repository with `apt-ftparchive`, the dnf repository with `createrepo_c`, and one OSTree repository for Flatpak, and signs all three with the same key.
 4. It installs from the result as a test: a package with apt, and the app and every plugin from the Flatpak repository, opening a sample score in the sandbox.
