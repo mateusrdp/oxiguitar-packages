@@ -24,6 +24,7 @@ Each project has its own manual, and each manual covers only that project. The p
 | [Power Tab plugin](https://mateusrdp.github.io/oxiguitar-powertab/) | `oxiguitar-powertab` | `powertab` | Opens and saves Power Tab Editor files (.ptb). |
 | [TabIt plugin](https://mateusrdp.github.io/oxiguitar-tabit/) | `oxiguitar-tabit` | `tabit` | Opens and saves TabIt files (.tbt). |
 | [alphaTex plugin](https://mateusrdp.github.io/oxiguitar-alphatex/) | `oxiguitar-alphatex` | `alphatex` | Opens and saves alphaTex files (.atex), and copies bars as alphaTex. |
+| [ABC plugin](https://mateusrdp.github.io/oxiguitar-abc/) | `oxiguitar-abc` | `abc` | Opens and saves ABC notation (.abc), and copies bars and beats as ABC. |
 | [AI assistant plugin](https://mateusrdp.github.io/oxiguitar-ai/) | `oxiguitar-ai` | `ai` | A chat with a language model that reads and writes the score. |
 | [Better sounds](https://mateusrdp.github.io/oxiguitar-bettersounds-soundfonts/) | `oxiguitar-bettersounds-soundfonts` | none | Downloads free recommended sound sets. |
 
