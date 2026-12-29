@@ -8,9 +8,11 @@ name: Plugin release (trial)
 on:
   pull_request:
     paths:
+      - .github/workflows/plan.yml
       - .github/workflows/plugin-release.yml
       - .github/workflows/plugin-publish.yml
       - .github/workflows/plugin-release-try.yml
+      - scripts/ci/**
       - scripts/plugin-package/**
       - scripts/flatpak-repo.sh
       - scripts/test-flatpak.sh
@@ -21,6 +23,10 @@ on:
         description: "The mateusrdp/oxiguitar 'Release packages' run whose Flatpak bundle to install (default: the latest run that made one)"
         type: string
         default: ""
+      macos:
+        description: "Build the macOS file and .pkg, and nothing else"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -54,7 +60,10 @@ jobs:
   publish-checks:
     name: Publish checks
     needs: release
+    if: needs.release.outputs.systems != ''
     runs-on: ubuntu-24.04
+    env:
+      PLUGIN_SYSTEMS: ${{ needs.release.outputs.systems }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -63,22 +72,22 @@ jobs:
           path: release
       - name: The staged files are complete
         run: |
-          version="$(ls release/oxiguitar-trial-*-linux-x86_64.zip)"
+          version="$(ls release/oxiguitar-trial-[0-9]*.zip | head -n 1)"
           version="${version#release/oxiguitar-trial-}"
-          version="${version%-linux-x86_64.zip}"
+          version="$(sed -E 's/-(linux|windows|macos)-[a-z0-9_]+\.zip$//' <<< "$version")"
           scripts/plugin-package/check-assets.sh trial "$version" release
       - name: The checker refuses a missing file
         run: |
-          version="$(ls release/oxiguitar-trial-*-linux-x86_64.zip)"
+          version="$(ls release/oxiguitar-trial-[0-9]*.zip | head -n 1)"
           version="${version#release/oxiguitar-trial-}"
-          version="${version%-linux-x86_64.zip}"
-          rm release/*.pkg
+          version="$(sed -E 's/-(linux|windows|macos)-[a-z0-9_]+\.zip$//' <<< "$version")"
+          rm "$(ls release/*.zip | head -n 1)"
           ! scripts/plugin-package/check-assets.sh trial "$version" release
       - name: The workflows are valid YAML
         run: |
           python3 -c '
           import sys, yaml
-          for f in ("plugin-release", "plugin-publish"):
+          for f in ("plan", "retry", "plugin-release", "plugin-publish"):
               yaml.safe_load(open(f".github/workflows/{f}.yml"))
           '
 
@@ -92,6 +101,7 @@ jobs:
   flatpak:
     name: Flatpak repository and install
     needs: release
+    if: contains(needs.release.outputs.systems, 'linux')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7

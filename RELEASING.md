@@ -11,13 +11,15 @@ Everything is done on github.com. A release is two clicks.
    `patch`, `minor`, `major` (counted from its latest `v*` tag) or a number
    such as `0.13.0` (a repository's first release needs the number, and may
    keep the version it was made with, such as `0.1.0`). The workflow checks
-   that `develop` is green, changes the files that name the version (it finds
+   that `develop` is green, tests it on macOS (nothing has changed yet, so a
+   fault found there costs no version), changes the files that name the version (it finds
    them in every plugin repository by itself; OxiGuitar has a
    `scripts/release/bump.sh` of its own for its extra ones) and moves the
    CHANGELOG's `[Unreleased]` section under the new version, commits that on `develop`, waits for CI,
    merges `develop` into `main` with a merge commit, tags that commit
    `vX.Y.Z` and pushes. The tag starts the repository's own Release
-   workflow, which builds, tests and makes a **draft** release.
+   workflow, which builds, tests and makes a **draft** release. The run ends
+   when the draft is ready.
 2. **Publish the draft** (the repository's Releases page) when its Release
    workflow is green. Publishing starts the Site workflow here, which
    rebuilds the signed apt and dnf repositories.
@@ -34,6 +36,12 @@ the plugins' `deny.toml` must allow its git source. Plugins on different SDK
 tags from the audio layer fail to build with two `Host` types. Its packages are made by this repository's
 `plugin-release.yml` (`@main`), so a change to the packaging, once merged
 into `main` here, is what the plugin's next release uses.
+
+Start as many releases as you like. They take turns in two lanes,
+`oxiguitar` in one and every other repository in the other, and each keeps
+its lane until its packages are built: a repository uses one Mac at a time,
+so releases use two at most. A waiting run says "pending" and uses nothing.
+Release what others depend on first (`oxiguitar-audio-cpal`).
 
 Tick "Only prepare the release" (dry run) first when in doubt: it shows what
 would change and pushes nothing.
@@ -59,8 +67,8 @@ works for every repository, including plugins not made yet.
    - **Contents**: Read and write
    - **Workflows**: Read and write (a merge into `main` may carry workflow files)
    - **Checks**: Read-only (to see that CI passed)
-   - **Actions**: Read and write (to run CI's failed jobs again during a
-     release; see "When CI fails during a release")
+   - **Actions**: Read and write (to start the tests on macOS and to run a
+     job again that got no machine; see "When CI fails during a release")
    - **Metadata**: Read-only (set by GitHub)
 5. **Where can this GitHub App be installed?**: Only on this account.
 6. **Create GitHub App**. On the page that follows, copy the **App ID**.
@@ -104,13 +112,18 @@ ticked. The run's summary shows the files it would change. Then run it for real.
 
 ## When CI fails during a release
 
-Most red `ci-success` checks during a release were not the code: a slow
-Ubuntu mirror, a macOS runner cancelled before it started, a 503 from
-GitHub. So when `ci-success` fails on develop or on the release commit, the
-run starts the failed jobs of that CI run again and goes on waiting, twice
-at most (`scripts/release/wait-for-ci.sh`); the run's log says
-"running the failed jobs of ... again" with the link. A real failure fails
-every time and the release stops as before.
+GitHub cancels a job that got no machine within 15 minutes, which happens
+most with Macs, and no setting makes it wait longer. When that is all that
+went wrong, the run starts those jobs again and goes on waiting, up to ten
+attempts (`scripts/release/wait-for-run.sh`); its log names the jobs. GitHub
+leaves a note on such a job, "not acquired by Runner", and that note is the
+only thing looked for.
+
+Anything else stops the release at once: a failed test, a lint, a job that
+somebody cancelled, and also a slow mirror or a 503 in a job that had
+started. Look at the log. If the code is not to blame, choose **Re-run
+failed jobs** on that run, and when it is green start **Release** again with
+the same version.
 
 This needs the App's **Actions: Read and write** permission. For an App made
 before 24 Nov 2026:
@@ -122,8 +135,7 @@ before 24 Nov 2026:
    **Applications**, **Installed GitHub Apps**, **OxiGuitar Release**,
    **Configure**, **Review request**, **Accept new permissions**.
 
-Without it the run says "no token to run the jobs again" and stops at the
-first failure, as it did before.
+Without it a release stops at the tests on macOS, which it can't start.
 
 ## When a run stops half way
 
@@ -132,7 +144,7 @@ The steps are in order, so look at which one failed:
 - **Before "Commit the release on develop"**: nothing was pushed; fix what
   the message says and run again.
 - **After the release commit reached `develop`** (`Release X.Y.Z` is on
-  develop; a token that expired while CI waited, CI that took longer than two
+  develop; a token that expired while CI waited, CI that took longer than three
   hours, or a runner that timed out): run **Release** again with the **same
   version** (`X.Y.Z`, or `patch` if no tag was made since). It finds the
   release commit among develop's commits since the latest tag, bumps nothing,

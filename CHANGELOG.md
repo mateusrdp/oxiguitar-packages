@@ -14,6 +14,16 @@ follows [Semantic Versioning](https://semver.org/).
 - **oxiguitar-alphatex** in `repositories.txt`: the alphaTex plugin, which reads and writes alphaTab's `.atex` files and copies bars as alphaTex, can be released with the Release button. Its packages join apt, dnf and the Flatpak repository once its first release is published and this line has reached `main`. The manual's plugin list, the README and the site name it.
 - **oxiguitar-tabit** in `repositories.txt`: the TabIt plugin, which reads and writes TabIt's `.tbt` files, can be released with the Release button. Its packages join apt, dnf and the Flatpak repository once its first release is published and this line has reached `main`. The manual's plugin list, the README and the site name it.
 
+- **CI tests what a change needs** (`plan.yml`, called first by the workflows of every repository; `scripts/ci/plan.sh`). Documents, and files that passed the same workflow already, are not tested again. The label `skip-tests` leaves a pull request its lints only. A Mac is used only for a release, with the label `test-macos`, or when a workflow is started by hand with `macos` ticked. Between 10 and 29 December 2026, 236 of 330 CI runs on develop and main had tested files that had passed already.
+- **A job GitHub had no machine for is run again by itself** (`retry.yml`), up to ten attempts. GitHub cancels a job that waits 15 minutes for one, and in the last week of December 2026 three Mac jobs in ten ended that way. A job that ran and failed is never run again.
+- **The Release button tests develop on macOS before it changes anything**, in repositories whose CI has the `macos` input, and ends when the draft release is ready.
+
+### Changed
+
+- **Releases take turns**, in two lanes: OxiGuitar in one, every other repository in the other. They use two Macs at most, and any number can be started at once.
+- **A release stops at the first real failure.** It used to run any failed job again twice; now only a job that got no machine. Its waits last three hours instead of one and a half and two.
+- **A plugin's test packages leave macOS out** unless asked for, and there are none for a change to documents. The macOS `.pkg` is made in the job that builds the plugin, and no longer waits for a Mac of its own.
+
 ### Fixed
 
 - **`ci-success` no longer passes when a job never ran** (GitHub calls a job that got no runner `abandoned`). A release that waits for it now runs such a job again instead of going on untested.

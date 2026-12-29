@@ -1,0 +1,84 @@
+# What a run has to test: the first job of CI and of the build workflows in
+# every repository, called from there:
+#
+#   jobs:
+#     plan:
+#       uses: mateusrdp/oxiguitar-packages/.github/workflows/plan.yml@main
+#       with:
+#         systems: |
+#           {"test": [
+#             {"name": "Linux x86_64", "os": "ubuntu-24.04"},
+#             {"name": "macOS", "os": "macos-15"}
+#           ]}
+#     test:
+#       needs: plan
+#       if: fromJSON(needs.plan.outputs.systems).test[0] != null
+#       strategy:
+#         matrix:
+#           include: ${{ fromJSON(needs.plan.outputs.systems).test }}
+#
+# The rules, and why, are in scripts/ci/plan.sh. The jobs that are not wanted
+# are skipped inside the workflow, never the workflow itself: a required check
+# of a workflow that didn't start stays pending, and blocks the merge.
+name: Plan
+
+on:
+  workflow_call:
+    inputs:
+      systems:
+        description: "Matrices by name, as JSON: each a list of objects with an `os`"
+        type: string
+        default: "{}"
+      tools-ref:
+        description: "The branch, tag or commit of mateusrdp/oxiguitar-packages the script comes from: the same as the workflow's own @ref"
+        type: string
+        default: main
+    outputs:
+      lint:
+        description: "'true': run the lints"
+        value: ${{ jobs.plan.outputs.lint }}
+      tests:
+        description: "'true': run the tests and builds on Linux and Windows"
+        value: ${{ jobs.plan.outputs.tests }}
+      macos:
+        description: "'true': run the jobs that need a Mac"
+        value: ${{ jobs.plan.outputs.macos }}
+      systems:
+        description: "The matrices given, without the entries that are not wanted"
+        value: ${{ jobs.plan.outputs.systems }}
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: What to test
+    runs-on: ubuntu-24.04
+    outputs:
+      lint: ${{ steps.plan.outputs.lint }}
+      tests: ${{ steps.plan.outputs.tests }}
+      macos: ${{ steps.plan.outputs.macos }}
+      systems: ${{ steps.plan.outputs.systems }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: mateusrdp/oxiguitar-packages
+          ref: ${{ inputs.tools-ref }}
+          sparse-checkout: scripts/ci
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          # owner/name/.github/workflows/FILE@ref of the workflow that calls.
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          TREE: ${{ github.event.head_commit.tree_id }}
+          ASKED: ${{ github.event.inputs.macos }}
+          SYSTEMS: ${{ inputs.systems }}
+        run: |
+          file="${WORKFLOW_REF%%@*}"
+          WORKFLOW="${file##*/}" scripts/ci/plan.sh
