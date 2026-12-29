@@ -26,7 +26,9 @@ It runs:
 
 1. shellcheck on every shell script;
 1. `scripts/release/bump.sh` on made-up repositories shaped like ours, and its refusals (`scripts/release/test-bump.sh`);
-1. the Release workflow's wait for `ci-success`, against stand-ins for GitHub: a pass, a failure that passes when its failed jobs run again, one that stays red, no app key, a dry run, refused reruns (`tests/test-wait-for-ci.sh`);
+1. the Release workflow's wait for a run, against stand-ins for GitHub: one that passes, one GitHub had no machine for that passes at the next attempt, a panic, no app key, a dry run, one that never ends; and the pre-flight, one that passes and one that fails (`tests/test-wait-for-run.sh`);
+1. what CI decides to test for each kind of change, label, push and tag, against a stand-in for GitHub (`tests/test-plan.sh`);
+1. which failed runs are run again, against a stand-in for GitHub: no machine, a panic, both at once, cancelled by hand, out of time, the tenth attempt (`tests/test-retry-unstarted.sh`);
 1. `scripts/apt-install.sh` against a stand-in apt-get: a slow download let finish, a stuck one stopped and tried again on the next mirror, one that stays stuck, an apt error, `--recommends` (`tests/test-apt-install.sh`);
 1. the checks a plugin release meets before it goes out, on made-up files: every file there and summed, each plugin file's installed name (a Linux or Windows x86-64-v3 build beside the first), no newer glibc than allowed (`tests/test-release-checks.sh`);
 1. on Linux, test packages made and signed into an apt, dnf and Flatpak site with a throwaway key (`tests/test-site.sh`);

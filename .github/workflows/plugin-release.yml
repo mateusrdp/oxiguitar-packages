@@ -29,7 +29,10 @@
 # them), makes a DRAFT release holding all of it. Publishing the draft is
 # what plugin-publish.yml reacts to. On a branch or a pull request nothing
 # is released: the files stay under the run for 14 days, with a
-# ~dev version, and those are the test builds.
+# ~dev version, and those are the test builds: a .deb for x86_64, the system
+# the maintainer tries by hand, and nothing for a change to documents. Started
+# by hand it makes everything for the systems named, as the Release button does
+# before each release (plan.yml, scripts/release/preflight.sh).
 #
 # The repository provides what OxiGuitar's docs/plugins/template has: a build script
 # (default ./build-oxp.sh) that writes dist/FILE-VERSION-SYSTEM-ARCH.oxp
@@ -120,6 +123,13 @@ on:
         description: "The branch, tag or commit of mateusrdp/oxiguitar-packages the packaging scripts come from: the same as the workflow's own @ref"
         type: string
         default: main
+    outputs:
+      systems:
+        description: "The systems it was built for in this run, space separated"
+        value: ${{ jobs.meta.outputs.systems }}
+      deb_only:
+        description: "'true': only a .deb for x86_64 was made, no zips and no SHA256SUMS"
+        value: ${{ jobs.plan.outputs.deb_only }}
 
 permissions:
   contents: read
@@ -128,11 +138,18 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  plan:
+    uses: ./.github/workflows/plan.yml
+    with:
+      tools-ref: ${{ inputs.tools-ref }}
+
   meta:
     name: Version
+    needs: plan
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.version.outputs.version }}
+      systems: ${{ steps.matrix.outputs.systems }}
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
@@ -141,13 +158,19 @@ jobs:
         env:
           SYSTEMS: ${{ inputs.systems }}
           UBUNTU: ${{ inputs.linux-ubuntu }}
+          # Which of them this run is for: true or false by name.
+          WANTED: ${{ toJSON(needs.plan.outputs) }}
         run: |
-          include=()
+          deb_only="$(jq -r .deb_only <<< "$WANTED")"
+          include=() built=()
           for system in $SYSTEMS; do
+            [[ "$(jq -r --arg system "$system" '.[$system] // "true"' <<< "$WANTED")" == true ]] || continue
+            built+=("$system")
             case "$system" in
               linux)
                 include+=("{\"system\":\"linux\",\"arch\":\"x86_64\",\"os\":\"ubuntu-$UBUNTU\"}")
-                include+=("{\"system\":\"linux\",\"arch\":\"aarch64\",\"os\":\"ubuntu-$UBUNTU-arm\"}") ;;
+                [[ "$deb_only" == true ]] \
+                  || include+=("{\"system\":\"linux\",\"arch\":\"aarch64\",\"os\":\"ubuntu-$UBUNTU-arm\"}") ;;
               windows)
                 include+=('{"system":"windows","arch":"x86_64","os":"windows-2025"}')
                 include+=('{"system":"windows","arch":"arm64","os":"windows-11-arm"}') ;;
@@ -156,7 +179,7 @@ jobs:
               *) echo "::error::unknown system $system (linux, windows or macos)"; exit 1 ;;
             esac
           done
-          [[ ${#include[@]} -gt 0 ]] || { echo "::error::no system to build for"; exit 1; }
+          echo "systems=${built[*]}" | tee -a "$GITHUB_OUTPUT"
           echo "matrix={\"include\":[$(IFS=,; echo "${include[*]}")]}" >> "$GITHUB_OUTPUT"
       - id: version
         working-directory: ${{ inputs.working-directory }}
@@ -181,7 +204,13 @@ jobs:
   build:
     name: Build (${{ matrix.system }}-${{ matrix.arch }})
     needs: meta
+    if: needs.meta.outputs.systems != ''
     runs-on: ${{ matrix.os }}
+    # One Mac at a time in a repository, the others waiting their turn: the
+    # Release workflow counts on it to use two at most.
+    concurrency:
+      group: ${{ matrix.system == 'macos' && 'macos' || format('build {0} {1}', github.run_id, matrix.os) }}
+      queue: max
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.meta.outputs.matrix) }}
@@ -221,19 +250,45 @@ jobs:
           path: ${{ inputs.working-directory }}/dist/*.oxp
           if-no-files-found: error
           retention-days: 14
+      # The .pkg takes seconds, and a job of its own had to wait for a second
+      # Mac: 29 Dec 2026, when three in ten never came.
+      - name: Build the .pkg
+        if: matrix.system == 'macos'
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+          PLUGIN_TITLE: ${{ inputs.title }}
+        run: |
+          tools="$GITHUB_WORKSPACE/.oxiguitar-tools/scripts/plugin-package"
+          files=(); dests=""
+          while IFS= read -r spec; do files+=("$spec"); dests+=" ${spec#*:}"; done < <("$tools/specs.sh" dist)
+          echo "DESTS=${dests# }" >> "$GITHUB_ENV"
+          "$tools/macos-pkg.sh" '${{ inputs.name }}' "$VERSION" "$RUNNER_TEMP/packages" "${files[@]}"
+      - name: Test the .pkg
+        if: matrix.system == 'macos'
+        run: |
+          pkg="$(ls "$RUNNER_TEMP"/packages/*.pkg)"
+          pkgutil --expand "$pkg" "$RUNNER_TEMP/expanded"
+          grep -q 'enable_currentUserHome="true"' "$RUNNER_TEMP/expanded/Distribution"
+          for f in $DESTS; do pkgutil --payload-files "$pkg" | grep -q "$f\$"; done
+      - if: matrix.system == 'macos'
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages-macos-universal
+          path: ${{ runner.temp }}/packages/*
+          if-no-files-found: error
+          retention-days: 14
 
   linux-packages:
     name: .deb, .rpm and Flatpak (${{ matrix.arch }})
-    needs: [meta, build]
-    if: contains(inputs.systems, 'linux')
-    runs-on: ${{ matrix.os }}
+    needs: [plan, meta, build]
+    if: contains(needs.meta.outputs.systems, 'linux')
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: x86_64, os: ubuntu-24.04 }
-          - { arch: aarch64, os: ubuntu-24.04-arm }
+        arch: ${{ fromJSON(needs.plan.outputs.deb_only == 'true' && '["x86_64"]' || '["x86_64", "aarch64"]') }}
     env:
+      DEB_ONLY: ${{ needs.plan.outputs.deb_only }}
       VERSION: ${{ needs.meta.outputs.version }}
       PLUGIN_TITLE: ${{ inputs.title }}
       PLUGIN_DESCRIPTION: ${{ inputs.description }}
@@ -254,7 +309,8 @@ jobs:
         with:
           name: oxp-linux-${{ matrix.arch }}
           path: oxp
-      - run: tools/scripts/apt-install.sh rpm flatpak ostree appstream appstream-compose
+      - if: env.DEB_ONLY != 'true'
+        run: tools/scripts/apt-install.sh rpm flatpak ostree appstream appstream-compose
         timeout-minutes: 60
       - name: Build the packages
         run: |
@@ -265,6 +321,7 @@ jobs:
             < <(tools/scripts/plugin-package/specs.sh oxp)
           echo "DESTS=${dests# }" >> "$GITHUB_ENV"
           tools/scripts/plugin-package/deb.sh "$name" "$VERSION" ${{ matrix.arch }} packages "${files[@]}"
+          [[ "$DEB_ONLY" != true ]] || exit 0
           tools/scripts/plugin-package/rpm.sh "$name" "$VERSION" ${{ matrix.arch }} packages "${files[@]}"
           tools/scripts/plugin-package/flatpak.sh "$name" "$VERSION" ${{ matrix.arch }} packages "${files[@]}"
       # The .deb installs in Debian (the core isn't needed to install it)
@@ -279,6 +336,7 @@ jobs:
             for f in $DESTS; do ! test -e /usr/lib/oxiguitar/plugins/$f; done
           '
       - name: Test the .rpm in Fedora
+        if: env.DEB_ONLY != 'true'
         run: |
           docker run --rm -v "$PWD/packages:/p" -e DESTS fedora:latest bash -euxc '
             rpm -i --nodeps --nosignature /p/*.rpm
@@ -291,6 +349,7 @@ jobs:
       # app's extension point (oxiguitar-packages' Site installs it with the
       # app from the repository it builds; plugin-release-try.yml too).
       - name: Check the Flatpak
+        if: env.DEB_ONLY != 'true'
         run: |
           id='io.github.mateusrdp.OxiGuitar.Plugin.${{ inputs.name }}'
           ref="runtime/$id/${{ matrix.arch }}/stable"
@@ -312,7 +371,7 @@ jobs:
   windows-installers:
     name: Installer (${{ matrix.arch }})
     needs: [meta, build]
-    if: contains(inputs.systems, 'windows')
+    if: contains(needs.meta.outputs.systems, 'windows')
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -363,50 +422,16 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  macos-package:
-    name: .pkg (macOS)
-    needs: [meta, build]
-    if: contains(inputs.systems, 'macos')
-    runs-on: macos-15
-    env:
-      VERSION: ${{ needs.meta.outputs.version }}
-      PLUGIN_TITLE: ${{ inputs.title }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          repository: mateusrdp/oxiguitar-packages
-          ref: ${{ inputs.tools-ref }}
-          path: tools
-          sparse-checkout: scripts/plugin-package
-      - uses: actions/download-artifact@v8
-        with:
-          name: oxp-macos-universal
-          path: oxp
-      - name: Build the package
-        run: |
-          files=(); dests=""
-          while IFS= read -r spec; do files+=("$spec"); dests+=" ${spec#*:}"; done \
-            < <(tools/scripts/plugin-package/specs.sh oxp)
-          echo "DESTS=${dests# }" >> "$GITHUB_ENV"
-          tools/scripts/plugin-package/macos-pkg.sh '${{ inputs.name }}' "$VERSION" packages "${files[@]}"
-      - name: Test the package
-        run: |
-          pkg="$(ls packages/*.pkg)"
-          pkgutil --expand "$pkg" expanded
-          grep -q 'enable_currentUserHome="true"' expanded/Distribution
-          for f in $DESTS; do pkgutil --payload-files "$pkg" | grep -q "$f\$"; done
-      - uses: actions/upload-artifact@v7
-        with:
-          name: packages-macos-universal
-          path: packages/*
-          if-no-files-found: error
-          retention-days: 14
-
   stage:
     name: Zips and SHA256SUMS
-    needs: [meta, build, linux-packages, windows-installers, macos-package]
-    # The packages of a system left out are skipped, which is fine.
-    if: ${{ !failure() && !cancelled() }}
+    needs: [plan, meta, build, linux-packages, windows-installers]
+    # The packages of a system left out are skipped, which is fine. Not after
+    # a build that got no machine, which failure() doesn't see: this job would
+    # fail for want of a file, and look like a fault to fix (retry.yml).
+    if: >-
+      ${{ !cancelled() && needs.plan.outputs.deb_only != 'true' && needs.build.result == 'success'
+      && contains(fromJSON('["success", "skipped"]'), needs.linux-packages.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.windows-installers.result) }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -431,8 +456,8 @@ jobs:
           if compgen -G 'oxp/oxp-*' > /dev/null; then
             dirs=(oxp/oxp-*)
           else
-            # A single artifact (a plugin for one system with one file
-            # set, macOS) is extracted into oxp itself.
+            # A single artifact (macOS alone, with one file set) is
+            # extracted into oxp itself.
             dirs=(oxp)
           fi
           for dir in "${dirs[@]}"; do
@@ -450,7 +475,7 @@ jobs:
       - name: Check every file is there
         env:
           VERSION: ${{ needs.meta.outputs.version }}
-          PLUGIN_SYSTEMS: ${{ inputs.systems }}
+          PLUGIN_SYSTEMS: ${{ needs.meta.outputs.systems }}
         run: tools/scripts/plugin-package/check-assets.sh '${{ inputs.name }}' "$VERSION" release
       - uses: actions/upload-artifact@v7
         with:
@@ -465,7 +490,7 @@ jobs:
     # skips this job when any job before stage was skipped (a plugin for
     # Linux only has no Windows installer or macOS package), stage having
     # succeeded all the same.
-    if: ${{ !failure() && !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ !cancelled() && needs.stage.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     needs: stage
     runs-on: ubuntu-24.04
     permissions:

@@ -1,0 +1,56 @@
+# Runs a workflow's jobs again when GitHub had no machine for them, and only
+# then: a job that ran and failed stays red (scripts/ci/retry-unstarted.sh).
+# It starts when a run ends, so nothing waits or polls.
+#
+# Here it follows this repository's own workflows; every other repository
+# calls it from a workflow of its own, as workflow_run sees one repository:
+#
+#   on:
+#     workflow_run:
+#       workflows: [CI]
+#       types: [completed]
+#   permissions:
+#     contents: read
+#   jobs:
+#     retry:
+#       if: github.event.workflow_run.conclusion == 'failure'
+#       uses: mateusrdp/oxiguitar-packages/.github/workflows/retry.yml@main
+#       permissions:
+#         actions: write
+#         checks: read
+#         contents: read
+name: Retry
+
+on:
+  workflow_run:
+    workflows: [CI, Plugin release (trial)]
+    types: [completed]
+  workflow_call:
+
+permissions:
+  actions: write
+  checks: read
+  contents: read
+
+jobs:
+  retry:
+    name: Run again what got no machine
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    steps:
+      # Only this script, from main: nothing of the run it looks at is
+      # checked out, which may come from a fork while this has a write token.
+      - uses: actions/checkout@v7
+        with:
+          repository: mateusrdp/oxiguitar-packages
+          ref: main
+          sparse-checkout: scripts/ci
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          code=0
+          scripts/ci/retry-unstarted.sh "$GITHUB_REPOSITORY" "$RUN" || code=$?
+          # 1 is an answer, not a problem: the run failed for a reason of its own.
+          (( code != 1 )) || code=0
+          exit "$code"

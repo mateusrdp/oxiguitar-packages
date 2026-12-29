@@ -12,6 +12,11 @@ on:
   push:
     branches: [develop, main]
   workflow_dispatch:
+    inputs:
+      systems:
+        description: "The systems to test, space separated: linux, windows, macos"
+        type: string
+        default: linux
 
 permissions:
   contents: read
@@ -31,6 +36,14 @@ env:
   APT_PACKAGES: ""
 
 jobs:
+  # What there is to test: Linux, and nothing for a change to documents or for
+  # files that passed already (plan.yml).
+  plan:
+    uses: ./.github/workflows/plan.yml
+    with:
+      # The script of the change itself, on a pull request.
+      tools-ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
   rust:
     name: Is there Rust yet
     runs-on: ubuntu-24.04
@@ -145,6 +158,8 @@ jobs:
 
   repositories:
     name: Repositories (build, sign, install)
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -188,15 +203,21 @@ jobs:
 
   release-bump:
     name: Release version bump
+    needs: plan
+    if: needs.plan.outputs.linux == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       - run: scripts/release/test-bump.sh
-      - run: tests/test-wait-for-ci.sh
+      - run: tests/test-wait-for-run.sh
+      - run: tests/test-plan.sh
+      - run: tests/test-retry-unstarted.sh
       - run: tests/test-apt-install.sh
 
   winget:
     name: Winget manifests
+    needs: plan
+    if: needs.plan.outputs.windows == 'true'
     runs-on: windows-2025
     defaults:
       run:
@@ -215,7 +236,7 @@ jobs:
   ci-success:
     name: ci-success
     if: always()
-    needs: [rust, fmt, lint, test, deny, repositories, release-bump, winget]
+    needs: [plan, rust, fmt, lint, test, deny, repositories, release-bump, winget]
     runs-on: ubuntu-24.04
     steps:
       - name: Every job passed
@@ -225,5 +246,5 @@ jobs:
           echo "$RESULTS"
           # Only these two pass: a job that GitHub never gave a runner says
           # 'abandoned', and must not count as tested. 'skipped' is fine: the
-          # Rust jobs wait for a Cargo.toml.
+          # plan had no need of the job, or it waits for a Cargo.toml.
           jq -e 'all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"
