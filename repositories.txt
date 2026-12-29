@@ -9,6 +9,7 @@ mateusrdp/oxiguitar-midi-file
 mateusrdp/oxiguitar-tuxguitar
 mateusrdp/oxiguitar-powertab
 mateusrdp/oxiguitar-tabit
+mateusrdp/oxiguitar-alphatex
 mateusrdp/oxiguitar-midi
 mateusrdp/oxiguitar-export
 mateusrdp/oxiguitar-alsa
