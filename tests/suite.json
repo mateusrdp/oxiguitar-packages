@@ -37,7 +37,7 @@
         "jq",
         "openssl"
       ],
-      "doc": "the Release workflow's wait for a run, against stand-ins for GitHub: one that passes, one GitHub had no machine for that passes at the next attempt, a panic, no app key, a dry run, one that never ends (`tests/test-wait-for-run.sh`)"
+      "doc": "the Release workflow's wait for a run, against stand-ins for GitHub: one that passes, one GitHub had no machine for that passes at the next attempt, a panic, no app key, a dry run, one that never ends; and the pre-flight, one that passes and one that fails (`tests/test-wait-for-run.sh`)"
     },
     {
       "name": "CI plan",

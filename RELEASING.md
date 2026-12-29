@@ -11,8 +11,8 @@ Everything is done on github.com. A release is two clicks.
    `patch`, `minor`, `major` (counted from its latest `v*` tag) or a number
    such as `0.13.0` (a repository's first release needs the number, and may
    keep the version it was made with, such as `0.1.0`). The workflow checks
-   that `develop` is green, tests it on macOS (nothing has changed yet, so a
-   fault found there costs no version), changes the files that name the version (it finds
+   that `develop` is green, tests and packages it on every system (see "The
+   pre-flight"), changes the files that name the version (it finds
    them in every plugin repository by itself; OxiGuitar has a
    `scripts/release/bump.sh` of its own for its extra ones) and moves the
    CHANGELOG's `[Unreleased]` section under the new version, commits that on `develop`, waits for CI,
@@ -49,6 +49,21 @@ would change and pushes nothing.
 What goes into the release's notes is what the CHANGELOG's `[Unreleased]`
 section says. An empty `[Unreleased]` still releases, with an empty section.
 
+## The pre-flight
+
+Pull requests and pushes are tested on Linux only, with at most a `.deb`. So
+the run starts by trying `develop` on Linux, Windows and macOS, and by making
+every package, before it changes anything (`scripts/release/preflight.sh`).
+Its summary links to both runs. When one fails the release stops with nothing
+changed: fix it on `develop` in a pull request, then run **Release** again.
+
+To try a system earlier, in the repository itself: **Actions**, **CI** or its
+release workflow, **Run workflow**, choose the branch and name the systems.
+
+A repository takes part when its `ci.yml` and `release.yml` have the `systems`
+input. This repository isn't released, so before a change to the plugins'
+packaging goes from `develop` to `main`, run **Plugin release (trial)** by hand.
+
 ## One-time setup
 
 The workflow acts as a GitHub App, so no personal token is stored and it
@@ -67,7 +82,7 @@ works for every repository, including plugins not made yet.
    - **Contents**: Read and write
    - **Workflows**: Read and write (a merge into `main` may carry workflow files)
    - **Checks**: Read-only (to see that CI passed)
-   - **Actions**: Read and write (to start the tests on macOS and to run a
+   - **Actions**: Read and write (to start the pre-flight and to run a
      job again that got no machine; see "When CI fails during a release")
    - **Metadata**: Read-only (set by GitHub)
 5. **Where can this GitHub App be installed?**: Only on this account.
@@ -135,7 +150,7 @@ before 24 Nov 2026:
    **Applications**, **Installed GitHub Apps**, **OxiGuitar Release**,
    **Configure**, **Review request**, **Accept new permissions**.
 
-Without it a release stops at the tests on macOS, which it can't start.
+Without it a release stops at the pre-flight, which it can't start.
 
 ## When a run stops half way
 

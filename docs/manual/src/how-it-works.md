@@ -18,25 +18,28 @@ The plugins' release workflows call two reusable workflows from here, so a chang
 
 ## What CI tests, and when
 
-GitHub is short of Macs (December 2026): a job that gets none in 15 minutes is cancelled, and three in ten were. So CI in OxiGuitar's repositories asks for one only when it matters. `plan.yml` decides, and the workflows of the other repositories call it first:
+The maintainer tries OxiGuitar by hand on Linux only, so that is what a change is tested on while it is being made. Every system gets its turn before a release, in a pre-flight, when a fault can still be fixed and costs no version. `plan.yml` decides, and the workflows of the other repositories call it first:
 
 | Change | What runs |
 | --- | --- |
-| A pull request | Lints, and the tests on Linux and Windows |
-| Documents only | Neither |
-| A push of files that passed already, such as a merge | Neither |
+| A pull request, or a push to `develop` | Lints, the tests on Linux, and at most a `.deb` for x86_64 |
+| Documents only | Nothing |
+| A push of files that passed already, such as a merge | Nothing |
 | A pull request labelled `skip-tests`, for a change that only shows, such as a caption | Lints, which also compile the code |
-| A pull request labelled `test-macos` | macOS too |
-| CI started by hand with `macos` ticked | macOS alone |
-| A release | Everything |
+| A pull request labelled `test-windows` or `test-macos` | That system too |
+| A workflow started by hand | The systems you name |
+| The Release button, before it changes anything | Everything, on every system, every package |
+| A release's tag | Every package |
 
 Labels are read each time CI runs. After adding one to an open pull request, choose Re-run all jobs on its CI run.
+
+GitHub is short of Macs (December 2026): a job that gets none in 15 minutes is cancelled, and three in ten were.
 
 `retry.yml` runs a job again when GitHub had no machine for it, up to ten attempts. It never does that for a job that ran and failed.
 
 ## Releasing
 
-The maintainer makes a release with one button, Actions, Release, Run workflow, and then publishes the draft. Before changing anything it tests `develop` on macOS. Several releases can be started at once: OxiGuitar has a lane of its own, and the other repositories take turns in a second one, so no more than two Macs are in use. `RELEASING.md` in this repository has the details.
+The maintainer makes a release with one button, Actions, Release, Run workflow, and then publishes the draft. Before changing anything it tests and packages `develop` on every system. Several releases can be started at once: OxiGuitar has a lane of its own, and the other repositories take turns in a second one, so no more than two Macs are in use. `RELEASING.md` in this repository has the details.
 
 ## Current limitations
 

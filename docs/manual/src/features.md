@@ -35,8 +35,9 @@ release); their tests try the same scripts on made-up packages and files.
 | Feature | Tests |
 | --- | --- |
 | A release's version bumped in one step in a single plugin, a workspace of plugins and a repository with a VERSION file, and the refusals (`scripts/release/bump.sh`) | `stage:release version bump` |
-| A release waits for CI, for the tests on macOS and for the tag's packages, runs a run again when GitHub had no machine for it, and stops at any other failure (`scripts/release/wait-for-run.sh`) | `stage:release wait for a run` |
-| CI tests what a change needs: nothing for documents or for files that passed already, lints only with the label `skip-tests`, a Mac only before a release or when asked (`scripts/ci/plan.sh`) | `stage:CI plan` |
+| Before a release changes anything, a pre-flight tests and packages develop on every system, and shows every fault at once (`scripts/release/preflight.sh`) | `stage:release wait for a run` |
+| A release waits for CI, for its pre-flight and for the tag's packages, runs a run again when GitHub had no machine for it, and stops at any other failure (`scripts/release/wait-for-run.sh`) | `stage:release wait for a run` |
+| CI tests pull requests and pushes on Linux, with at most a `.deb`: nothing for documents or for files that passed already, lints only with the label `skip-tests`, Windows and macOS before a release or when asked (`scripts/ci/plan.sh`) | `stage:CI plan` |
 | A failed run is run again when all that went wrong is that GitHub had no machine, ten attempts at most; a job that ran and failed never is (`scripts/ci/retry-unstarted.sh`) | `stage:CI retries` |
 | Packages on GitHub's Ubuntu runners are installed through a slow mirror however long it takes, and apt is stopped and tried again on the next mirror only when its downloads stop growing (`scripts/apt-install.sh`) | `stage:apt install` |
 | Every shell script passes shellcheck | `stage:shell lint` |

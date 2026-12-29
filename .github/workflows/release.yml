@@ -13,9 +13,10 @@
 # queue), so the waits read the public repository with this workflow's own
 # token, and each push takes a token of its own made just before it.
 #
-# macOS is tested here, on develop, before anything is changed: CI leaves it
-# out of pull requests and pushes (plan.yml), as GitHub is short of Macs. A
-# fault found there costs no version number.
+# Pull requests and pushes try Linux only (plan.yml). So before anything is
+# changed, a pre-flight tests and packages develop on every system
+# (scripts/release/preflight.sh). A fault found there is fixed on develop and
+# costs no version number.
 #
 # Releases wait for each other in two lanes, OxiGuitar in one and every other
 # repository in the other, each until its packages are built. A repository
@@ -118,36 +119,14 @@ jobs:
             scripts/release/wait-for-run.sh 180 ci.yml develop "$SHA"
           fi
 
-      # A repository with something to test there says so with the `macos`
-      # input of its CI, which runs those tests alone.
-      - name: Develop must pass on macOS
+      - name: Pre-flight, every system and package
         if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
           RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
           SHA: ${{ steps.develop.outputs.sha }}
-        run: |
-          set -euo pipefail
-          # BaseLoader, as YAML 1.1 reads the key "on" as true.
-          asks="$(python3 -c '
-          import yaml
-          on = yaml.load(open("target/.github/workflows/ci.yml"), yaml.BaseLoader)["on"]
-          print("macos" in ((on.get("workflow_dispatch") or {}).get("inputs") or {}))')"
-          if [[ "$asks" != True ]]; then
-            echo "Nothing to test on macOS in $OWNER/$REPO."
-            exit 0
-          fi
-          token="$(scripts/release/app-token.sh)"
-          run="$(GH_TOKEN="$token" gh api -X POST "repos/$OWNER/$REPO/actions/workflows/ci.yml/dispatches" \
-            -f ref=develop -f 'inputs[macos]=true' -F return_run_details=true --jq .workflow_run_id)"
-          echo "Testing on macOS: https://github.com/$OWNER/$REPO/actions/runs/$run" | tee -a "$GITHUB_STEP_SUMMARY"
-          tested="$(gh api "repos/$OWNER/$REPO/actions/runs/$run" --jq .head_sha)"
-          if [[ "$tested" != "$SHA" ]]; then
-            echo "::error::develop moved on to ${tested:0:7} meanwhile: run Release again"
-            exit 1
-          fi
-          scripts/release/wait-for-run.sh 180 "$run"
+        run: scripts/release/preflight.sh target "$SHA"
 
   release:
     name: Release

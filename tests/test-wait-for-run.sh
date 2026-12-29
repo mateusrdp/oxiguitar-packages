@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 #
-# Tries scripts/release/wait-for-run.sh, with app-token.sh and
-# retry-unstarted.sh, against stand-ins for `gh` and `curl`: a run that passes,
+# Tries scripts/release/wait-for-run.sh and preflight.sh, with app-token.sh
+# and retry-unstarted.sh, against stand-ins for `gh` and `curl`: a run that passes,
 # one that isn't there yet, one GitHub had no machine for that passes at the
-# next attempt, a panic, no app key, a dry run, and one that never ends. Run by
-# CI.
+# next attempt, a panic, no app key, a dry run, and one that never ends; a
+# pre-flight that passes, one that fails, one of a repository without any, and
+# one that develop left behind. Run by CI.
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -94,5 +95,29 @@ if wait_for 0 9; then fail "dry-run passed"; fi
 case_ never-ends "" <<< "$(run in_progress null 1)"
 if wait_for 0 9; then fail "never-ends passed"; fi
 grep -q 'did not finish in time' "$STATE/out" || fail "never-ends: $(cat "$STATE/out")"
+
+# The pre-flight of a repository whose CI takes systems and whose Release
+# workflow takes none. preflight NAME HEAD CONCLUSION: the run it starts.
+preflight() {
+    local flows="$work/$1-checkout/.github/workflows"
+    case_ "$1" "Process completed with exit code 101." <<< ""
+    mkdir -p "$flows"
+    printf 'on:\n  push:\n  workflow_dispatch:\n    inputs:\n      systems:\n        type: string\n' > "$flows/ci.yml"
+    printf 'on:\n  push:\n  workflow_dispatch:\n' > "$flows/release.yml"
+    echo "{\"id\": 500, \"head_sha\": \"$2\", \"status\": \"completed\", \"conclusion\": \"$3\", \"run_attempt\": 1}" > "$STATE/actions-runs-500"
+    cp "$STATE/actions-runs-9-jobs" "$STATE/actions-runs-500-jobs"
+    "$here/../scripts/release/preflight.sh" "$work/$1-checkout" abcdef > "$STATE/out" 2>&1
+}
+preflight preflight abcdef success || fail "preflight: $(cat "$STATE/out")"
+[[ "$(cat "$STATE/log")" == "actions/workflows/ci.yml/dispatches app-token" ]] || fail "preflight: $(cat "$STATE/log")"
+grep -q 'release.yml of owner/repo has no pre-flight' "$STATE/out" || fail "preflight: $(cat "$STATE/out")"
+if preflight preflight-fails abcdef failure; then fail "preflight-fails passed"; fi
+grep -q 'Nothing was changed' "$STATE/out" || fail "preflight-fails: $(cat "$STATE/out")"
+if preflight preflight-late 123456789 success; then fail "preflight-late passed"; fi
+grep -q 'develop moved on to 1234567' "$STATE/out" || fail "preflight-late: $(cat "$STATE/out")"
+cp "$work/preflight-checkout/.github/workflows/release.yml" "$work/preflight-checkout/.github/workflows/ci.yml"
+: > "$STATE/log"
+"$here/../scripts/release/preflight.sh" "$work/preflight-checkout" abcdef > "$STATE/out" 2>&1 || fail "no preflight: $(cat "$STATE/out")"
+[[ ! -s "$STATE/log" ]] || fail "no preflight: started something"
 
 echo "wait-for-run: all cases passed"

@@ -1,6 +1,12 @@
 # What a run has to test: the first job of CI and of the build workflows in
 # every repository, called from there:
 #
+#   on:
+#     workflow_dispatch:
+#       inputs:
+#         systems:
+#           description: "The systems to test, space separated: linux, windows, macos"
+#           default: linux
 #   jobs:
 #     plan:
 #       uses: mateusrdp/oxiguitar-packages/.github/workflows/plan.yml@main
@@ -37,12 +43,18 @@ on:
       lint:
         description: "'true': run the lints"
         value: ${{ jobs.plan.outputs.lint }}
-      tests:
-        description: "'true': run the tests and builds on Linux and Windows"
-        value: ${{ jobs.plan.outputs.tests }}
+      linux:
+        description: "'true': run the tests and builds for Linux"
+        value: ${{ jobs.plan.outputs.linux }}
+      windows:
+        description: "'true': run the tests and builds for Windows"
+        value: ${{ jobs.plan.outputs.windows }}
       macos:
-        description: "'true': run the jobs that need a Mac"
+        description: "'true': run the tests and builds for macOS"
         value: ${{ jobs.plan.outputs.macos }}
+      deb_only:
+        description: "'true': of the packages, make only a .deb for x86_64"
+        value: ${{ jobs.plan.outputs.deb_only }}
       systems:
         description: "The matrices given, without the entries that are not wanted"
         value: ${{ jobs.plan.outputs.systems }}
@@ -56,8 +68,10 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       lint: ${{ steps.plan.outputs.lint }}
-      tests: ${{ steps.plan.outputs.tests }}
+      linux: ${{ steps.plan.outputs.linux }}
+      windows: ${{ steps.plan.outputs.windows }}
       macos: ${{ steps.plan.outputs.macos }}
+      deb_only: ${{ steps.plan.outputs.deb_only }}
       systems: ${{ steps.plan.outputs.systems }}
     steps:
       - uses: actions/checkout@v7
@@ -77,7 +91,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
           TREE: ${{ github.event.head_commit.tree_id }}
-          ASKED: ${{ github.event.inputs.macos }}
+          ASKED: ${{ github.event.inputs.systems }}
           SYSTEMS: ${{ inputs.systems }}
         run: |
           file="${WORKFLOW_REF%%@*}"

@@ -29,8 +29,10 @@
 # them), makes a DRAFT release holding all of it. Publishing the draft is
 # what plugin-publish.yml reacts to. On a branch or a pull request nothing
 # is released: the files stay under the run for 14 days, with a
-# ~dev version, and those are the test builds. They leave macOS out unless
-# asked for, and there are none for a change to documents (plan.yml).
+# ~dev version, and those are the test builds: a .deb for x86_64, the system
+# the maintainer tries by hand, and nothing for a change to documents. Started
+# by hand it makes everything for the systems named, as the Release button does
+# before each release (plan.yml, scripts/release/preflight.sh).
 #
 # The repository provides what OxiGuitar's docs/plugins/template has: a build script
 # (default ./build-oxp.sh) that writes dist/FILE-VERSION-SYSTEM-ARCH.oxp
@@ -125,6 +127,9 @@ on:
       systems:
         description: "The systems it was built for in this run, space separated"
         value: ${{ jobs.meta.outputs.systems }}
+      deb_only:
+        description: "'true': only a .deb for x86_64 was made, no zips and no SHA256SUMS"
+        value: ${{ jobs.plan.outputs.deb_only }}
 
 permissions:
   contents: read
@@ -153,19 +158,19 @@ jobs:
         env:
           SYSTEMS: ${{ inputs.systems }}
           UBUNTU: ${{ inputs.linux-ubuntu }}
-          TESTS: ${{ needs.plan.outputs.tests }}
-          MACOS: ${{ needs.plan.outputs.macos }}
+          # Which of them this run is for: true or false by name.
+          WANTED: ${{ toJSON(needs.plan.outputs) }}
         run: |
+          deb_only="$(jq -r .deb_only <<< "$WANTED")"
           include=() built=()
           for system in $SYSTEMS; do
-            wanted="$TESTS"
-            [[ "$system" != macos ]] || wanted="$MACOS"
-            [[ "$wanted" == true ]] || continue
+            [[ "$(jq -r --arg system "$system" '.[$system] // "true"' <<< "$WANTED")" == true ]] || continue
             built+=("$system")
             case "$system" in
               linux)
                 include+=("{\"system\":\"linux\",\"arch\":\"x86_64\",\"os\":\"ubuntu-$UBUNTU\"}")
-                include+=("{\"system\":\"linux\",\"arch\":\"aarch64\",\"os\":\"ubuntu-$UBUNTU-arm\"}") ;;
+                [[ "$deb_only" == true ]] \
+                  || include+=("{\"system\":\"linux\",\"arch\":\"aarch64\",\"os\":\"ubuntu-$UBUNTU-arm\"}") ;;
               windows)
                 include+=('{"system":"windows","arch":"x86_64","os":"windows-2025"}')
                 include+=('{"system":"windows","arch":"arm64","os":"windows-11-arm"}') ;;
@@ -275,16 +280,15 @@ jobs:
 
   linux-packages:
     name: .deb, .rpm and Flatpak (${{ matrix.arch }})
-    needs: [meta, build]
+    needs: [plan, meta, build]
     if: contains(needs.meta.outputs.systems, 'linux')
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: x86_64, os: ubuntu-24.04 }
-          - { arch: aarch64, os: ubuntu-24.04-arm }
+        arch: ${{ fromJSON(needs.plan.outputs.deb_only == 'true' && '["x86_64"]' || '["x86_64", "aarch64"]') }}
     env:
+      DEB_ONLY: ${{ needs.plan.outputs.deb_only }}
       VERSION: ${{ needs.meta.outputs.version }}
       PLUGIN_TITLE: ${{ inputs.title }}
       PLUGIN_DESCRIPTION: ${{ inputs.description }}
@@ -305,7 +309,8 @@ jobs:
         with:
           name: oxp-linux-${{ matrix.arch }}
           path: oxp
-      - run: tools/scripts/apt-install.sh rpm flatpak ostree appstream appstream-compose
+      - if: env.DEB_ONLY != 'true'
+        run: tools/scripts/apt-install.sh rpm flatpak ostree appstream appstream-compose
         timeout-minutes: 60
       - name: Build the packages
         run: |
@@ -316,6 +321,7 @@ jobs:
             < <(tools/scripts/plugin-package/specs.sh oxp)
           echo "DESTS=${dests# }" >> "$GITHUB_ENV"
           tools/scripts/plugin-package/deb.sh "$name" "$VERSION" ${{ matrix.arch }} packages "${files[@]}"
+          [[ "$DEB_ONLY" != true ]] || exit 0
           tools/scripts/plugin-package/rpm.sh "$name" "$VERSION" ${{ matrix.arch }} packages "${files[@]}"
           tools/scripts/plugin-package/flatpak.sh "$name" "$VERSION" ${{ matrix.arch }} packages "${files[@]}"
       # The .deb installs in Debian (the core isn't needed to install it)
@@ -330,6 +336,7 @@ jobs:
             for f in $DESTS; do ! test -e /usr/lib/oxiguitar/plugins/$f; done
           '
       - name: Test the .rpm in Fedora
+        if: env.DEB_ONLY != 'true'
         run: |
           docker run --rm -v "$PWD/packages:/p" -e DESTS fedora:latest bash -euxc '
             rpm -i --nodeps --nosignature /p/*.rpm
@@ -342,6 +349,7 @@ jobs:
       # app's extension point (oxiguitar-packages' Site installs it with the
       # app from the repository it builds; plugin-release-try.yml too).
       - name: Check the Flatpak
+        if: env.DEB_ONLY != 'true'
         run: |
           id='io.github.mateusrdp.OxiGuitar.Plugin.${{ inputs.name }}'
           ref="runtime/$id/${{ matrix.arch }}/stable"
@@ -416,12 +424,12 @@ jobs:
 
   stage:
     name: Zips and SHA256SUMS
-    needs: [meta, build, linux-packages, windows-installers]
+    needs: [plan, meta, build, linux-packages, windows-installers]
     # The packages of a system left out are skipped, which is fine. Not after
     # a build that got no machine, which failure() doesn't see: this job would
     # fail for want of a file, and look like a fault to fix (retry.yml).
     if: >-
-      ${{ !cancelled() && needs.build.result == 'success'
+      ${{ !cancelled() && needs.plan.outputs.deb_only != 'true' && needs.build.result == 'success'
       && contains(fromJSON('["success", "skipped"]'), needs.linux-packages.result)
       && contains(fromJSON('["success", "skipped"]'), needs.windows-installers.result) }}
     runs-on: ubuntu-24.04
