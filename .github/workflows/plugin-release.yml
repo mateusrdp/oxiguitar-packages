@@ -417,8 +417,13 @@ jobs:
   stage:
     name: Zips and SHA256SUMS
     needs: [meta, build, linux-packages, windows-installers]
-    # The packages of a system left out are skipped, which is fine.
-    if: ${{ !failure() && !cancelled() && needs.meta.outputs.systems != '' }}
+    # The packages of a system left out are skipped, which is fine. Not after
+    # a build that got no machine, which failure() doesn't see: this job would
+    # fail for want of a file, and look like a fault to fix (retry.yml).
+    if: >-
+      ${{ !cancelled() && needs.build.result == 'success'
+      && contains(fromJSON('["success", "skipped"]'), needs.linux-packages.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.windows-installers.result) }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -477,7 +482,7 @@ jobs:
     # skips this job when any job before stage was skipped (a plugin for
     # Linux only has no Windows installer or macOS package), stage having
     # succeeded all the same.
-    if: ${{ !failure() && !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ !cancelled() && needs.stage.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
     needs: stage
     runs-on: ubuntu-24.04
     permissions:
