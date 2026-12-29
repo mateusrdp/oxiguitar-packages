@@ -31,5 +31,8 @@ fi
 file="${path%%\?*}"
 file="$STATE/${file//\//-}"
 [[ -e "$file" ]] || { echo '{"message": "Not Found"}'; exit 1; }
-head -n 1 "$file" | jq -r "$filter"
+# The file moves on before the answer is out: whoever reads it may ask again
+# at once, and two calls would each drop a line.
+answer="$(head -n 1 "$file")"
 if (( $(wc -l < "$file") > 1 )); then sed -i 1d "$file"; fi
+jq -r "$filter" <<< "$answer"
