@@ -11,6 +11,7 @@ follows [Semantic Versioning](https://semver.org/).
 - **Publishing a plugin release tells the Homebrew tap again** (mateusrdp/homebrew-oxiguitar): `plugin-publish.yml` sends it the same `plugin-published` event as this repository, and the tap opens a pull request that updates its casks. The manual says how to install with `brew` on macOS.
 - **The Release button releases OxiGuitar for Android** (mateusrdp/oxiguitar-mobile), whose own Release workflow builds and signs the APK.
 - **The Release button releases OxiGuitar for Obsidian** (mateusrdp/oxiguitar-obsidian), whose own Release workflow makes the release Obsidian downloads the plugin from.
+- **oxiguitar-alphatex** in `repositories.txt`: the alphaTex plugin, which reads and writes alphaTab's `.atex` files and copies bars as alphaTex, can be released with the Release button. Its packages join apt, dnf and the Flatpak repository once its first release is published and this line has reached `main`. The manual's plugin list, the README and the site name it.
 - **oxiguitar-tabit** in `repositories.txt`: the TabIt plugin, which reads and writes TabIt's `.tbt` files, can be released with the Release button. Its packages join apt, dnf and the Flatpak repository once its first release is published and this line has reached `main`. The manual's plugin list, the README and the site name it.
 
 ### Fixed
