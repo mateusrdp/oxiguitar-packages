@@ -3,8 +3,11 @@
 # repositories.txt does not list them. One a line, owner/name. The
 # Windows-only and macOS-only plugins; oxiguitar-audio-cpal, the library the
 # four audio output plugins depend on by tag (a tag and nothing to package);
-# and oxiguitar-mobile, the app for Android, whose own workflow makes its APK.
+# oxiguitar-mobile, the app for Android, whose own workflow makes its APK; and
+# oxiguitar-obsidian, the plugin for Obsidian, whose own workflow makes a
+# release of the plain version (1.0.0) from the v1.0.0 tag, as Obsidian needs.
 mateusrdp/oxiguitar-wasapi
 mateusrdp/oxiguitar-coreaudio
 mateusrdp/oxiguitar-audio-cpal
 mateusrdp/oxiguitar-mobile
+mateusrdp/oxiguitar-obsidian
