@@ -13,10 +13,19 @@
 # queue), so the waits read the public repository with this workflow's own
 # token, and each push takes a token of its own made just before it.
 #
-# When ci-success fails on develop or on the release commit, the run starts
-# the failed jobs again (twice at most) and goes on waiting: most red checks
-# were a slow mirror or a cancelled runner. That needs the app's Actions
-# permission (RELEASING.md).
+# Pull requests and pushes try Linux only (plan.yml). So before anything is
+# changed, a pre-flight tests and packages develop on every system
+# (scripts/release/preflight.sh). A fault found there is fixed on develop and
+# costs no version number.
+#
+# Releases wait for each other in two lanes, OxiGuitar in one and every other
+# repository in the other, each until its packages are built. A repository
+# uses one Mac at a time, so releases use two at most. Start as many as you
+# like: they go in turn, without a runner while they wait.
+#
+# A run of CI or of the packages that failed only because GitHub had no
+# machine for a job is run again, up to ten attempts, which needs the app's
+# Actions permission (RELEASING.md). Any other failure stops the release.
 #
 # A run that stopped after pushing "Release X" to develop (an expired token,
 # CI too slow, a runner that timed out) is finished by running it again with
@@ -54,19 +63,25 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.repository }}
-  cancel-in-progress: false
+  # A dry run changes nothing and uses no Mac: it waits for nobody.
+  group: ${{ inputs.dry_run && format('dry-run-{0}', github.run_id) || inputs.repository == 'oxiguitar' && 'release-core' || 'release-plugins' }}
+  queue: max
 
+env:
+  OWNER: ${{ github.repository_owner }}
+  REPO: ${{ inputs.repository }}
+  WANTED: ${{ inputs.version }}
+  DRY_RUN: ${{ inputs.dry_run }}
+
+# Three jobs, as GitHub ends one after six hours, and each wait may take three:
+# long enough for ten attempts at getting a Mac.
 jobs:
-  release:
-    name: Release
+  check:
+    name: Develop is ready
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
-    env:
-      OWNER: ${{ github.repository_owner }}
-      REPO: ${{ inputs.repository }}
-      WANTED: ${{ inputs.version }}
-      DRY_RUN: ${{ inputs.dry_run }}
+    timeout-minutes: 360
+    outputs:
+      sha: ${{ steps.develop.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
 
@@ -87,24 +102,53 @@ jobs:
           persist-credentials: false
           path: target
 
-      # Both waits run the failed jobs again when ci-success fails (at most
-      # twice), so a slow mirror or a cancelled runner does not stop the
-      # release: scripts/release/wait-for-ci.sh.
+      - id: develop
+        run: echo "sha=$(git -C target rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Develop must be green
-        working-directory: target
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
           RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
+          SHA: ${{ steps.develop.outputs.sha }}
         run: |
-          set -euo pipefail
-          wait="$GITHUB_WORKSPACE/scripts/release/wait-for-ci.sh"
           if [[ "$DRY_RUN" == true ]]; then
-            "$wait" "$(git rev-parse HEAD)" 0 0 || echo "::warning::develop is not green; a real release would stop here"
+            scripts/release/wait-for-run.sh 0 ci.yml develop "$SHA" \
+              || echo "::warning::develop is not green; a real release would stop here"
           else
-            "$wait" "$(git rev-parse HEAD)" 90
-            echo "develop at $(git rev-parse --short HEAD) is green"
+            scripts/release/wait-for-run.sh 180 ci.yml develop "$SHA"
           fi
+
+      - name: Pre-flight, every system and package
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
+          RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
+          SHA: ${{ steps.develop.outputs.sha }}
+        run: scripts/release/preflight.sh target "$SHA"
+
+  release:
+    name: Release
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.tag.outputs.sha }}
+      packages: ${{ steps.tag.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # The commit that was just checked, not what develop is by now.
+      - name: Check out develop
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/${{ inputs.repository }}
+          ref: ${{ needs.check.outputs.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+          path: target
 
       - name: Work out the version
         id: version
@@ -204,7 +248,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          if ! "$GITHUB_WORKSPACE/scripts/release/wait-for-ci.sh" "${RESUMED:-$(git rev-parse HEAD)}" 120; then
+          if ! "$GITHUB_WORKSPACE/scripts/release/wait-for-run.sh" 180 ci.yml develop "${RESUMED:-$(git rev-parse HEAD)}"; then
             # A resumed release commit that stays red (7 Dec 2026: new
             # advisories against its lock file) can't be released, and every
             # run with the same version resumes it again: fixes on develop
@@ -226,6 +270,7 @@ jobs:
           repositories: ${{ inputs.repository }}
 
       - name: Merge into main, tag
+        id: tag
         if: ${{ !inputs.dry_run }}
         working-directory: target
         env:
@@ -248,6 +293,9 @@ jobs:
           git merge --no-ff --signoff -q -m "Release v$VERSION: merge develop into main" "$release"
           git tag -a "v$VERSION" -m "$REPO $VERSION"
           git push "$remote" main "v$VERSION"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          # oxiguitar-audio-cpal has none: its tag is its release.
+          [[ ! -e .github/workflows/release.yml ]] || echo "packages=true" >> "$GITHUB_OUTPUT"
 
           # develop catches up with main (a fast-forward), so neither is "behind".
           git push "$remote" main:develop || echo "::warning::develop moved meanwhile; not fast-forwarded to main"
@@ -259,3 +307,23 @@ jobs:
             echo "- When it is green, publish the draft: https://github.com/$OWNER/$REPO/releases"
             echo "- Publishing starts the Site workflow here (apt and dnf)."
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # Until they are built this release keeps its lane, and with it its Mac.
+  packages:
+    name: The tag's packages
+    needs: release
+    if: needs.release.outputs.packages == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v7
+      - name: The packages must be built
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_APP_ID: ${{ vars.RELEASE_APP_ID }}
+          RELEASE_APP_KEY: ${{ secrets.RELEASE_APP_KEY }}
+          TAG: v${{ needs.release.outputs.version }}
+          SHA: ${{ needs.release.outputs.sha }}
+        run: |
+          scripts/release/wait-for-run.sh 180 release.yml "$TAG" "$SHA"
+          echo "The draft is ready to publish: https://github.com/$OWNER/$REPO/releases" | tee -a "$GITHUB_STEP_SUMMARY"

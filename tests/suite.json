@@ -27,17 +27,41 @@
       "doc": "`scripts/release/bump.sh` on made-up repositories shaped like ours, and its refusals (`scripts/release/test-bump.sh`)"
     },
     {
-      "name": "release wait for CI",
+      "name": "release wait for a run",
       "run": [
         "bash",
-        "tests/test-wait-for-ci.sh"
+        "tests/test-wait-for-run.sh"
       ],
       "needs": [
         "bash",
         "jq",
         "openssl"
       ],
-      "doc": "the Release workflow's wait for `ci-success`, against stand-ins for GitHub: a pass, a failure that passes when its failed jobs run again, one that stays red, no app key, a dry run, refused reruns (`tests/test-wait-for-ci.sh`)"
+      "doc": "the Release workflow's wait for a run, against stand-ins for GitHub: one that passes, one GitHub had no machine for that passes at the next attempt, a panic, no app key, a dry run, one that never ends; and the pre-flight, one that passes and one that fails (`tests/test-wait-for-run.sh`)"
+    },
+    {
+      "name": "CI plan",
+      "run": [
+        "bash",
+        "tests/test-plan.sh"
+      ],
+      "needs": [
+        "bash",
+        "jq"
+      ],
+      "doc": "what CI decides to test for each kind of change, label, push and tag, against a stand-in for GitHub (`tests/test-plan.sh`)"
+    },
+    {
+      "name": "CI retries",
+      "run": [
+        "bash",
+        "tests/test-retry-unstarted.sh"
+      ],
+      "needs": [
+        "bash",
+        "jq"
+      ],
+      "doc": "which failed runs are run again, against a stand-in for GitHub: no machine, a panic, both at once, cancelled by hand, out of time, the tenth attempt (`tests/test-retry-unstarted.sh`)"
     },
     {
       "name": "apt install",
